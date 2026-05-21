@@ -29,7 +29,7 @@ class TestResolveVariables:
 
     def test_resolve_simple_variable(self) -> None:
         """Resolves a single {{variable}} from agent defaults."""
-        from app.modules.pipeline.variable_resolver import resolve_variables
+        from app.modules.voice_engine.variable_resolver import resolve_variables
 
         template = "Hello, {{name}}!"
         agent_defaults = [{"name": "name", "default_value": "Alice"}]
@@ -38,7 +38,7 @@ class TestResolveVariables:
 
     def test_resolve_multiple_variables(self) -> None:
         """Resolves multiple distinct variables."""
-        from app.modules.pipeline.variable_resolver import resolve_variables
+        from app.modules.voice_engine.variable_resolver import resolve_variables
 
         template = "{{greeting}}, {{name}}! Welcome to {{company}}."
         defaults = [
@@ -51,7 +51,7 @@ class TestResolveVariables:
 
     def test_call_overrides_take_priority(self) -> None:
         """Call-level overrides take priority over agent defaults."""
-        from app.modules.pipeline.variable_resolver import resolve_variables
+        from app.modules.voice_engine.variable_resolver import resolve_variables
 
         template = "Hello, {{name}}!"
         defaults = [{"name": "name", "default_value": "Alice"}]
@@ -63,7 +63,7 @@ class TestResolveVariables:
 
     def test_builtin_variables_resolved(self) -> None:
         """Built-in variables (current_date, current_time) are resolved."""
-        from app.modules.pipeline.variable_resolver import (
+        from app.modules.voice_engine.variable_resolver import (
             get_builtin_variables,
             resolve_variables,
         )
@@ -76,7 +76,7 @@ class TestResolveVariables:
 
     def test_current_time_builtin(self) -> None:
         """Built-in current_time is resolved."""
-        from app.modules.pipeline.variable_resolver import (
+        from app.modules.voice_engine.variable_resolver import (
             get_builtin_variables,
             resolve_variables,
         )
@@ -90,7 +90,7 @@ class TestResolveVariables:
 
     def test_unresolved_variable_left_in_place(self) -> None:
         """Variables without a value are left as {{var}} in the output."""
-        from app.modules.pipeline.variable_resolver import resolve_variables
+        from app.modules.voice_engine.variable_resolver import resolve_variables
 
         template = "Hello, {{unknown_var}}!"
         result = resolve_variables(template)
@@ -98,14 +98,14 @@ class TestResolveVariables:
 
     def test_empty_template(self) -> None:
         """Empty template returns empty string."""
-        from app.modules.pipeline.variable_resolver import resolve_variables
+        from app.modules.voice_engine.variable_resolver import resolve_variables
 
         result = resolve_variables("", call_overrides={"name": "Alice"})
         assert result == ""
 
     def test_no_variables_in_template(self) -> None:
         """Template with no variables returns unchanged."""
-        from app.modules.pipeline.variable_resolver import resolve_variables
+        from app.modules.voice_engine.variable_resolver import resolve_variables
 
         template = "Hello, world!"
         result = resolve_variables(template, call_overrides={"name": "Alice"})
@@ -113,7 +113,7 @@ class TestResolveVariables:
 
     def test_agent_name_builtin(self) -> None:
         """agent_name is resolved from builtins when provided."""
-        from app.modules.pipeline.variable_resolver import (
+        from app.modules.voice_engine.variable_resolver import (
             get_builtin_variables,
             resolve_variables,
         )
@@ -125,7 +125,7 @@ class TestResolveVariables:
 
     def test_caller_number_builtin(self) -> None:
         """caller_number is resolved from builtins when provided."""
-        from app.modules.pipeline.variable_resolver import (
+        from app.modules.voice_engine.variable_resolver import (
             get_builtin_variables,
             resolve_variables,
         )
@@ -140,19 +140,19 @@ class TestExtractVariableNames:
     """Tests for pipeline.variable_resolver.extract_variable_names."""
 
     def test_extract_single(self) -> None:
-        from app.modules.pipeline.variable_resolver import extract_variable_names
+        from app.modules.voice_engine.variable_resolver import extract_variable_names
 
         result = extract_variable_names("Hello {{name}}!")
         assert result == ["name"]
 
     def test_extract_multiple(self) -> None:
-        from app.modules.pipeline.variable_resolver import extract_variable_names
+        from app.modules.voice_engine.variable_resolver import extract_variable_names
 
         result = extract_variable_names("{{a}} and {{b}} and {{c}}")
         assert result == ["a", "b", "c"]
 
     def test_extract_deduplicates(self) -> None:
-        from app.modules.pipeline.variable_resolver import extract_variable_names
+        from app.modules.voice_engine.variable_resolver import extract_variable_names
 
         result = extract_variable_names("{{x}} {{x}} {{y}}")
         assert "x" in result
@@ -160,13 +160,13 @@ class TestExtractVariableNames:
         assert len(result) == 2
 
     def test_extract_none_found(self) -> None:
-        from app.modules.pipeline.variable_resolver import extract_variable_names
+        from app.modules.voice_engine.variable_resolver import extract_variable_names
 
         result = extract_variable_names("No variables here")
         assert result == []
 
     def test_extract_empty_string(self) -> None:
-        from app.modules.pipeline.variable_resolver import extract_variable_names
+        from app.modules.voice_engine.variable_resolver import extract_variable_names
 
         result = extract_variable_names("")
         assert result == []
@@ -176,20 +176,20 @@ class TestGetBuiltinVariables:
     """Tests for pipeline.variable_resolver.get_builtin_variables."""
 
     def test_default_builtins(self) -> None:
-        from app.modules.pipeline.variable_resolver import get_builtin_variables
+        from app.modules.voice_engine.variable_resolver import get_builtin_variables
 
         builtins = get_builtin_variables()
         assert "current_date" in builtins
         assert "current_time" in builtins
 
     def test_builtins_with_agent_name(self) -> None:
-        from app.modules.pipeline.variable_resolver import get_builtin_variables
+        from app.modules.voice_engine.variable_resolver import get_builtin_variables
 
         builtins = get_builtin_variables(agent_name="Test Bot")
         assert builtins["agent_name"] == "Test Bot"
 
     def test_builtins_with_caller_number(self) -> None:
-        from app.modules.pipeline.variable_resolver import get_builtin_variables
+        from app.modules.voice_engine.variable_resolver import get_builtin_variables
 
         builtins = get_builtin_variables(caller_number="+1555000")
         assert builtins["caller_number"] == "+1555000"
@@ -199,7 +199,7 @@ class TestResolveAgentPrompt:
     """Tests for the convenience function resolve_agent_prompt."""
 
     def test_resolve_agent_prompt_basic(self) -> None:
-        from app.modules.pipeline.variable_resolver import resolve_agent_prompt
+        from app.modules.voice_engine.variable_resolver import resolve_agent_prompt
 
         agent_config: dict = {
             "prompt": "Hello, {{name}}!",
@@ -211,7 +211,7 @@ class TestResolveAgentPrompt:
         assert result == "Hello, World!"
 
     def test_resolve_agent_prompt_with_overrides(self) -> None:
-        from app.modules.pipeline.variable_resolver import resolve_agent_prompt
+        from app.modules.voice_engine.variable_resolver import resolve_agent_prompt
 
         agent_config: dict = {
             "prompt": "Welcome, {{name}}!",
@@ -223,14 +223,14 @@ class TestResolveAgentPrompt:
         assert result == "Welcome, Override!"
 
     def test_resolve_agent_prompt_missing_config(self) -> None:
-        from app.modules.pipeline.variable_resolver import resolve_agent_prompt
+        from app.modules.voice_engine.variable_resolver import resolve_agent_prompt
 
         result = resolve_agent_prompt({})
         # Falls back to default prompt when no prompt/system_prompt key
         assert result == "You are a helpful voice assistant."
 
     def test_resolve_agent_prompt_empty_prompt(self) -> None:
-        from app.modules.pipeline.variable_resolver import resolve_agent_prompt
+        from app.modules.voice_engine.variable_resolver import resolve_agent_prompt
 
         # Empty string is falsy, so it falls back to system_prompt default
         result = resolve_agent_prompt({"prompt": ""})
@@ -359,7 +359,7 @@ class TestVoicePipelineDynamicVariables:
 
     def test_pipeline_accepts_dynamic_variables(self) -> None:
         """VoicePipeline constructor accepts dynamic_variables param."""
-        from app.modules.pipeline.voice_pipeline import VoicePipeline
+        from app.modules.voice_engine.voice_pipeline import VoicePipeline
 
         mock_agent = MagicMock()
         mock_agent.name = "Test Agent"
@@ -381,7 +381,7 @@ class TestVoicePipelineDynamicVariables:
 
     def test_pipeline_default_dynamic_variables(self) -> None:
         """VoicePipeline defaults dynamic_variables to empty dict."""
-        from app.modules.pipeline.voice_pipeline import VoicePipeline
+        from app.modules.voice_engine.voice_pipeline import VoicePipeline
 
         mock_agent = MagicMock()
         mock_agent.name = "Test Agent"
@@ -402,7 +402,7 @@ class TestVoicePipelineDynamicVariables:
 
     def test_build_system_prompt_resolves_variables(self) -> None:
         """_build_system_prompt resolves {{variables}} using variable_resolver."""
-        from app.modules.pipeline.voice_pipeline import VoicePipeline
+        from app.modules.voice_engine.voice_pipeline import VoicePipeline
 
         mock_agent = MagicMock()
         mock_agent.name = "Sales Bot"
@@ -433,7 +433,7 @@ class TestVoicePipelineDynamicVariables:
 
     def test_build_system_prompt_adds_default_browser_greeting(self) -> None:
         """Browser test calls auto-greet even when no explicit welcome message is configured."""
-        from app.modules.pipeline.voice_pipeline import VoicePipeline
+        from app.modules.voice_engine.voice_pipeline import VoicePipeline
 
         mock_agent = MagicMock()
         mock_agent.name = "Sales Bot"
@@ -463,7 +463,7 @@ class TestVoicePipelineDynamicVariables:
 
     def test_build_system_prompt_uses_editor_default_when_config_empty(self) -> None:
         """Empty agent config should use the same richer fallback prompt as the editor."""
-        from app.modules.pipeline.voice_pipeline import VoicePipeline
+        from app.modules.voice_engine.voice_pipeline import VoicePipeline
 
         mock_agent = MagicMock()
         mock_agent.name = "tetete"
@@ -490,7 +490,7 @@ class TestVoicePipelineDynamicVariables:
 
     def test_user_turn_timeout_defaults_to_fast_response(self) -> None:
         """VoicePipeline default turn timeout is the safety-net value (5.0s)."""
-        from app.modules.pipeline.voice_pipeline import VoicePipeline
+        from app.modules.voice_engine.voice_pipeline import VoicePipeline
 
         mock_agent = MagicMock()
         mock_agent.name = "Test Agent"
@@ -512,7 +512,7 @@ class TestVoicePipelineDynamicVariables:
 
     def test_user_turn_timeout_uses_speech_responsiveness(self) -> None:
         """Higher responsiveness should shorten the end-of-turn timeout."""
-        from app.modules.pipeline.voice_pipeline import VoicePipeline
+        from app.modules.voice_engine.voice_pipeline import VoicePipeline
 
         mock_agent = MagicMock()
         mock_agent.name = "Test Agent"

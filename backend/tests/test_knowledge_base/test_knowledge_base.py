@@ -18,7 +18,7 @@ import pytest_asyncio
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.auth.models import Tenant, User
+from app.modules.authentication.models import Tenant, User
 from app.modules.knowledge_base.models import KBDocument, KnowledgeBase
 from tests.conftest import ADMIN_ID, TENANT_1_ID, TENANT_2_ID, auth_headers
 

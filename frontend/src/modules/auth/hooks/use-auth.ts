@@ -39,7 +39,7 @@ export function useAuth(): UseAuthReturn {
         user,
         isAuthenticated: status === "authenticated",
         isLoading: status === "loading",
-        isAdmin: user?.role === "admin",
-        canWrite: user?.role === "admin" || user?.role === "developer",
+        isAdmin: user?.role === "admin" || user?.role === "nexus_admin",
+        canWrite: user?.role === "admin" || user?.role === "nexus_admin" || user?.role === "developer" || user?.role === "schematic_developer",
     };
 }

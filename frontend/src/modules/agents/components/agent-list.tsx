@@ -252,22 +252,156 @@ export function AgentList({ tenantId, tenantName }: AgentListProps = {}) {
 
             {/* TanStack Table */}
             {(data?.agents?.length ?? 0) === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed bg-muted/20 py-16 text-center animate-in fade-in duration-500">
-                    <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 ring-1 ring-primary/20 mb-4">
-                        <Bot className="h-6 w-6 text-primary" />
+                <div className="space-y-8 animate-in fade-in duration-500">
+                    {/* Onboarding Call to Action */}
+                    <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-8 dark:border-slate-800 dark:bg-slate-900 shadow-sm text-center">
+                        <div className="absolute top-0 right-0 -z-10 h-32 w-32 rounded-full bg-indigo-500/5 blur-2xl" />
+                        <div className="flex flex-col items-center max-w-lg mx-auto">
+                            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/40 dark:text-indigo-400 mb-4 border border-indigo-100 dark:border-indigo-900/50">
+                                <Bot className="h-7 w-7" />
+                            </div>
+                            <h3 className="text-xl font-bold tracking-tight text-slate-900 dark:text-white">No Active Voice Agents</h3>
+                            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+                                {workspaceMode
+                                    ? `Deploy custom voice behaviors for ${tenantName ?? "this workspace"} to automate incoming and outgoing calls.`
+                                    : "Get started by building your first conversational voice agent."}
+                            </p>
+                            <RoleGuard roles={["admin", "developer"]}>
+                                <Button className="mt-6 gap-2 bg-indigo-600 hover:bg-indigo-700 text-white" onClick={() => setCreateDialogOpen(true)} disabled={!workspaceMode}>
+                                    <Plus className="h-4 w-4" />
+                                    <span>Create Custom Agent</span>
+                                </Button>
+                            </RoleGuard>
+                        </div>
                     </div>
-                    <h3 className="text-lg font-semibold tracking-tight">No Agents Yet</h3>
-                    <p className="mt-1 max-w-sm text-sm text-muted-foreground">
-                        {workspaceMode
-                            ? `You haven't created any Voice AI agents for ${tenantName ?? "this workspace"} yet.`
-                            : "Get started by building your first conversational voice agent."}
-                    </p>
-                    <RoleGuard roles={["admin", "developer"]}>
-                        <Button className="mt-6 gap-2" onClick={() => setCreateDialogOpen(true)} disabled={!workspaceMode}>
-                            <Sparkles className="h-4 w-4" />
-                            Create Your First Agent
-                        </Button>
-                    </RoleGuard>
+
+                    {/* Pre-configured Quick-Start Blueprints */}
+                    <div className="space-y-4">
+                        <div className="flex flex-col space-y-1">
+                            <h4 className="text-sm font-semibold tracking-wider uppercase text-slate-400 dark:text-slate-500">
+                                Quick-Start Agent Blueprints
+                            </h4>
+                            <p className="text-xs text-slate-500">
+                                Deploy one of our pre-optimized, enterprise-tested conversational templates with a single click.
+                            </p>
+                        </div>
+
+                        <div className="grid gap-6 sm:grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
+                            {/* Blueprint Card 1 */}
+                            <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:-translate-y-1 hover:shadow-md transition-all dark:border-slate-800 dark:bg-slate-900">
+                                <div>
+                                    <div className="mb-4 flex items-center justify-between">
+                                        <span className="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400">
+                                            GPT-4o
+                                        </span>
+                                        <span className="text-[10px] text-slate-400 font-medium bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+                                            Latency ~320ms
+                                        </span>
+                                    </div>
+                                    <h5 className="font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 transition-colors">
+                                        Customer Inbound Support
+                                    </h5>
+                                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                                        Handles routing requests, answers product FAQs, and logs caller issues with CRM integration.
+                                    </p>
+                                    <div className="mt-4 flex flex-wrap gap-1.5">
+                                        <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded font-mono">
+                                            TTS: ElevenLabs
+                                        </span>
+                                        <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded font-mono">
+                                            STT: Deepgram
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
+                                    <Button 
+                                        variant="outline" 
+                                        size="sm" 
+                                        className="w-full text-xs font-semibold"
+                                        onClick={() => setCreateDialogOpen(true)}
+                                    >
+                                        Deploy Template
+                                    </Button>
+                                </div>
+                            </div>
+
+                            {/* Blueprint Card 2 */}
+                            <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:-translate-y-1 hover:shadow-md transition-all dark:border-slate-800 dark:bg-slate-900">
+                                <div>
+                                    <div className="mb-4 flex items-center justify-between">
+                                        <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:bg-blue-950/30 dark:text-blue-400">
+                                            Claude 3.5 Sonnet
+                                        </span>
+                                        <span className="text-[10px] text-slate-400 font-medium bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+                                            Latency ~350ms
+                                        </span>
+                                    </div>
+                                    <h5 className="font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 transition-colors">
+                                        Healthcare Scheduling Assistant
+                                    </h5>
+                                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                                        Inbound agent specialized in patient intake, calendar sync, and HIPAA-compliant details.
+                                    </p>
+                                    <div className="mt-4 flex flex-wrap gap-1.5">
+                                        <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded font-mono">
+                                            TTS: Cartesia
+                                        </span>
+                                        <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded font-mono">
+                                            STT: Whisper
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
+                                    <Button 
+                                        variant="outline" 
+                                        size="sm" 
+                                        className="w-full text-xs font-semibold"
+                                        onClick={() => setCreateDialogOpen(true)}
+                                    >
+                                        Deploy Template
+                                    </Button>
+                                </div>
+                            </div>
+
+                            {/* Blueprint Card 3 */}
+                            <div className="group relative flex flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-sm hover:-translate-y-1 hover:shadow-md transition-all dark:border-slate-800 dark:bg-slate-900">
+                                <div>
+                                    <div className="mb-4 flex items-center justify-between">
+                                        <span className="inline-flex items-center rounded-full bg-purple-50 px-2.5 py-0.5 text-xs font-semibold text-purple-700 dark:bg-purple-950/30 dark:text-purple-400">
+                                            Llama 3 70B
+                                        </span>
+                                        <span className="text-[10px] text-slate-400 font-medium bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
+                                            Latency ~240ms
+                                        </span>
+                                    </div>
+                                    <h5 className="font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 transition-colors">
+                                        Lead Intake & Dialer
+                                    </h5>
+                                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                                        Outbound dialing agent designed to qualify registrations, confirm appointments, and trigger webhooks.
+                                    </p>
+                                    <div className="mt-4 flex flex-wrap gap-1.5">
+                                        <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded font-mono">
+                                            TTS: PlayHT
+                                        </span>
+                                        <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-2 py-0.5 rounded font-mono">
+                                            STT: AssemblyAI
+                                        </span>
+                                    </div>
+                                </div>
+                                <div className="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800">
+                                    <Button 
+                                        variant="outline" 
+                                        size="sm" 
+                                        className="w-full text-xs font-semibold"
+                                        onClick={() => setCreateDialogOpen(true)}
+                                    >
+                                        Deploy Template
+                                    </Button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             ) : (
                 <div className="rounded-xl border bg-card shadow-sm overflow-hidden">

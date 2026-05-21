@@ -12,7 +12,7 @@ from app.modules.agents.share_link_schemas import (
     EgressConduitSyncSnapshot,
 )
 from app.modules.agents.share_link_service import ConduitOrchestrator
-from app.modules.pipeline.orchestrator import ManifoldGovernor
+from app.modules.voice_engine.orchestrator import ManifoldGovernor
 
 router = APIRouter(prefix="/agents/share", tags=["Integrations"])
 

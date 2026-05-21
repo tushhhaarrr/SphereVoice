@@ -43,7 +43,7 @@ async def _resolve_retrospective_echo(
     from app.core.database import async_session_factory
     from app.modules.agents.service import ProcessingNexusOrchestrator
     from app.modules.calls.service import VoiceEngineService
-    from app.modules.pipeline.retrospective_analysis import execute_retrospective_signal_analysis
+    from app.modules.voice_engine.retrospective_analysis import execute_retrospective_signal_analysis
 
     async with async_session_factory() as db:
         manifest = await VoiceEngineService.get_call(db, sync_sig)

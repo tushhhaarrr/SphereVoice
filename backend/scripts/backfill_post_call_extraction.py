@@ -26,7 +26,7 @@ from app.modules.agents.models import Agent
 from app.modules.calls.models import Call
 
 # Ensure all models are imported so relationships resolve
-from app.modules.auth import models as _auth_models  # noqa: F401
+from app.modules.authentication import models as _auth_models  # noqa: F401
 from app.modules.phone_numbers import models as _phone_models  # noqa: F401
 from app.modules.knowledge_base import models as _kb_models  # noqa: F401
 
@@ -40,7 +40,7 @@ async def _process_one_call(
     semaphore: asyncio.Semaphore,
 ) -> bool:
     """Process a single call in its own DB session. Returns True on success."""
-    from app.modules.pipeline.extraction import run_post_call_extraction
+    from app.modules.voice_engine.extraction import run_post_call_extraction
 
     async with semaphore:
         async with async_session_factory() as db:

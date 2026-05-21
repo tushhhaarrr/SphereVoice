@@ -16,7 +16,7 @@ import structlog
 from sqlalchemy import select
 
 if TYPE_CHECKING:
-    from app.modules.tool_registry.models import TenantTool
+    from app.modules.tools.models import TenantTool
 
 logger = structlog.get_logger(__name__)
 

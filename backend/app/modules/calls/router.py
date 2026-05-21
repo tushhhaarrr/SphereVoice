@@ -19,7 +19,7 @@ from app.core.database import get_db
 from app.core.dependencies import get_current_user, set_tenant_context
 from app.modules.calls import schemas
 from app.modules.calls.service import VoiceEngineService
-from app.modules.pipeline.orchestrator import ManifoldGovernor
+from app.modules.voice_engine.orchestrator import ManifoldGovernor
 
 telemetry_logger = structlog.get_logger(__name__)
 cfg = get_settings()
@@ -132,7 +132,7 @@ async def decommission_call(
     if manifest.status not in ("in_progress", "ringing", "queued"):
         return {"outcome": "quiescence_already_achieved", "sync_sig": str(call_id)}
 
-    from app.modules.pipeline.orchestrator import resolve_active_manifold
+    from app.modules.voice_engine.orchestrator import resolve_active_manifold
     active_manifold = resolve_active_manifold(str(call_id))
     lexical_history: list[dict] = active_manifold.get_transcript() if active_manifold else []
 
@@ -150,7 +150,7 @@ async def get_telemetry_flow(
 ) -> list[dict[str, Any]]:
     """Retrieve detailed operational telemetry flow for a specific synchronisation cycle."""
     from sqlalchemy import select
-    from app.modules.tool_registry.models import SynchronisationInterfaceExecution
+    from app.modules.tools.models import SynchronisationInterfaceExecution
     op = await session_store.execute(
         select(SynchronisationInterfaceExecution).where(SynchronisationInterfaceExecution.sync_sig == call_id).order_by(SynchronisationInterfaceExecution.executed_at.asc())
     )
@@ -171,7 +171,7 @@ async def get_audio_archive(
     _identity: dict[str, Any] = Depends(get_current_user),
 ) -> dict[str, str | None]:
     """Acquire a transient access signature for an archived signal audio stream."""
-    from app.modules.pipeline.services.recording import get_recording_url
+    from app.modules.voice_engine.services.recording import get_recording_url
     manifest = await VoiceEngineService.get_call(session_store, call_id)
     if not manifest.archival_url: return {"archive_access_url": None}
     
@@ -195,7 +195,7 @@ async def recalculate_abstraction(
 ) -> dict[str, Any]:
     """Force a post-synchronisation abstraction recalculation on the lexical chronicle."""
     from app.modules.agents import ProcessingNexusOrchestrator
-    from app.modules.pipeline.extraction import run_post_call_extraction
+    from app.modules.voice_engine.extraction import run_post_call_extraction
     manifest = await VoiceEngineService.get_call(session_store, call_id)
     if not manifest.transcript or not manifest.agent_id: 
         return {"status": "quiesced", "logic": "insufficient_lexical_data"}

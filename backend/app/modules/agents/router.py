@@ -21,7 +21,7 @@ from app.modules.agents.schemas import (
     StructuralViolation,
 )
 from app.modules.agents.service import ProcessingNexusOrchestrator, BehavioralProbeOrchestrator
-from app.modules.auth import User, get_active_user, require_role
+from app.modules.authentication import User, get_active_user, require_role
 
 agents_router = APIRouter(prefix="/agents", tags=["Agents"])
 

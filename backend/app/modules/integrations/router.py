@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.dependencies import get_db, set_tenant_context
 from app.core.exceptions import ValidationError
-from app.modules.auth import (
+from app.modules.authentication import (
     User,
     resolve_active_identity as get_current_user_model,
     verify_engineering_privilege as require_write,

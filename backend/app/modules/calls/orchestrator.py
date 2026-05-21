@@ -17,7 +17,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import async_session_factory
 from app.modules.calls.models import VoiceEngine
 from app.modules.calls.service import VoiceEngineService
-from app.modules.pipeline.orchestrator import ManifoldGovernor
+from app.modules.voice_engine.orchestrator import ManifoldGovernor
 
 logger = structlog.get_logger(__name__)
 

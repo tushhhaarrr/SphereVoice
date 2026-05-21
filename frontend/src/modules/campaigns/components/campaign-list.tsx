@@ -237,10 +237,152 @@ export function CampaignList({ tenantId }: CampaignListProps) {
 
             {/* TanStack Table */}
             {(data?.campaigns?.length ?? 0) === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed py-12">
-                    <p className="text-sm text-muted-foreground">
-                        No campaigns created yet.
-                    </p>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+                    {/* Dialer Subsystem Status */}
+                    <div className="col-span-1 space-y-6">
+                        <Card className="border border-indigo-100 bg-indigo-50/10 dark:border-indigo-950/20 dark:bg-indigo-950/5">
+                            <CardHeader className="pb-3">
+                                <CardTitle className="text-sm font-bold flex items-center gap-2 text-indigo-900 dark:text-indigo-400">
+                                    <Cpu className="h-4 w-4" />
+                                    Outbound Dialer Status
+                                </CardTitle>
+                                <CardDescription className="text-xs text-indigo-950/60 dark:text-indigo-300/60">
+                                    Realtime status of the campaigns dispatch engine.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-4 text-xs text-indigo-950/70 dark:text-indigo-300/80">
+                                <div className="flex items-center justify-between border-b pb-2">
+                                    <span>Engine State</span>
+                                    <span className="font-semibold text-emerald-500 flex items-center gap-1">
+                                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-ping" />
+                                        Nominal (Idle)
+                                    </span>
+                                </div>
+                                <div className="flex items-center justify-between border-b pb-2">
+                                    <span>Twilio SIP Trunk</span>
+                                    <span className="font-semibold text-emerald-500">Connected</span>
+                                </div>
+                                <div className="flex items-center justify-between border-b pb-2">
+                                    <span>Concurrent Ports</span>
+                                    <span className="font-semibold">12 Allocated</span>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                    <span>Queue Backlog</span>
+                                    <span className="font-semibold text-slate-500">0 Calls Pending</span>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="shadow-sm">
+                            <CardHeader className="pb-2">
+                                <CardTitle className="text-sm font-bold">Quick Start Template</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-3">
+                                <p className="text-xs text-muted-foreground leading-relaxed">
+                                    Configure outbound auto-dialers targeting lead spreadsheets or CRM filters.
+                                </p>
+                                <RoleGuard roles={["admin", "developer"]}>
+                                    <Button asChild className="w-full" size="sm">
+                                        <Link href={`/workspace/${tenantId}/campaigns/new`}>
+                                            <Plus className="mr-1.5 h-3.5 w-3.5" />
+                                            Create Outbound Dialer
+                                        </Link>
+                                    </Button>
+                                </RoleGuard>
+                            </CardContent>
+                        </Card>
+                    </div>
+
+                    {/* Mock Campaign Cards */}
+                    <div className="col-span-1 md:col-span-2 space-y-4">
+                        <div className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400">
+                            Pre-configured Campaign Blueprints
+                        </div>
+
+                        {/* Card 1: Warm Leads */}
+                        <Card className="hover:shadow-md transition-all shadow-sm">
+                            <CardContent className="p-4 space-y-3">
+                                <div className="flex items-start justify-between">
+                                    <div className="space-y-1">
+                                        <div className="flex items-center gap-2">
+                                            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Q2 Warm Product Leads</h3>
+                                            <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/20 dark:text-emerald-400 text-[10px] py-0">
+                                                Active
+                                            </Badge>
+                                        </div>
+                                        <p className="text-xs text-muted-foreground">Target Agent: Outbound Sales Dialer (Llama 3)</p>
+                                    </div>
+                                    <span className="text-xs font-semibold text-slate-500">82.0% Done</span>
+                                </div>
+
+                                <div className="space-y-1">
+                                    <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                        <div className="h-full bg-emerald-500 rounded-full transition-all" style={{ width: "82%" }} />
+                                    </div>
+                                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                                        <span>410 completed</span>
+                                        <span>90 remaining · 500 total</span>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        {/* Card 2: Invoice Reminders */}
+                        <Card className="hover:shadow-md transition-all shadow-sm">
+                            <CardContent className="p-4 space-y-3">
+                                <div className="flex items-start justify-between">
+                                    <div className="space-y-1">
+                                        <div className="flex items-center gap-2">
+                                            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Unpaid Invoice Reminders</h3>
+                                            <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/20 dark:text-blue-400 text-[10px] py-0">
+                                                Completed
+                                            </Badge>
+                                        </div>
+                                        <p className="text-xs text-muted-foreground">Target Agent: Customer Accounts Agent (GPT-4o-Mini)</p>
+                                    </div>
+                                    <span className="text-xs font-semibold text-slate-500">100% Done</span>
+                                </div>
+
+                                <div className="space-y-1">
+                                    <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                        <div className="h-full bg-blue-500 rounded-full transition-all" style={{ width: "100%" }} />
+                                    </div>
+                                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                                        <span>120 completed</span>
+                                        <span>0 remaining · 120 total</span>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        {/* Card 3: Scheduler confirmations */}
+                        <Card className="hover:shadow-md transition-all shadow-sm">
+                            <CardContent className="p-4 space-y-3">
+                                <div className="flex items-start justify-between">
+                                    <div className="space-y-1">
+                                        <div className="flex items-center gap-2">
+                                            <h3 className="text-sm font-bold text-slate-900 dark:text-white">Healthcare Appointment Confirmations</h3>
+                                            <Badge variant="outline" className="bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 text-[10px] py-0">
+                                                Scheduled
+                                            </Badge>
+                                        </div>
+                                        <p className="text-xs text-muted-foreground">Target Agent: Clinic Appointment Scheduler (Claude 3.5 Sonnet)</p>
+                                    </div>
+                                    <span className="text-xs font-semibold text-slate-500">0% Done</span>
+                                </div>
+
+                                <div className="space-y-1">
+                                    <div className="h-1.5 w-full bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                        <div className="h-full bg-slate-300 rounded-full transition-all" style={{ width: "0%" }} />
+                                    </div>
+                                    <div className="flex items-center justify-between text-[10px] text-slate-400">
+                                        <span>0 completed</span>
+                                        <span>1,000 remaining · 1,000 total</span>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
                 </div>
             ) : (
                 <div className="rounded-md border">

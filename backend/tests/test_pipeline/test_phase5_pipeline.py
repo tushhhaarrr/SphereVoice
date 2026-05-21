@@ -27,7 +27,7 @@ class TestSTTServiceHelpers:
     @pytest.mark.asyncio
     async def test_create_stt_with_fallback_wraps_groq_in_switcher(self) -> None:
         """Groq STT should be wrapped in ServiceSwitcher like any other STT."""
-        from app.modules.pipeline.services.stt import create_stt_with_fallback
+        from app.modules.voice_engine.services.stt import create_stt_with_fallback
 
         groq_stt = type("GroqSTTService", (), {})()
         fallback_stt = object()
@@ -61,7 +61,7 @@ class TestLiveLatencyProcessors:
         from pipecat.metrics.metrics import ProcessingMetricsData, TTFBMetricsData
         from pipecat.processors.frame_processor import FrameDirection
 
-        from app.modules.pipeline.services.latency import (
+        from app.modules.voice_engine.services.latency import (
             LiveAssistantEventProcessor,
             LiveLLMTextBridge,
             LiveUserEventProcessor,
@@ -177,7 +177,7 @@ class TestLiveLatencyProcessors:
         )
         from pipecat.processors.frame_processor import FrameDirection
 
-        from app.modules.pipeline.services.latency import (
+        from app.modules.voice_engine.services.latency import (
             LiveLLMTextBridge,
             LiveUserEventProcessor,
             create_live_session_state,
@@ -231,7 +231,7 @@ class TestLLMServiceHelpers:
 
     def test_llm_config_named_tuple(self) -> None:
         """LLMConfig NamedTuple has all required fields."""
-        from app.modules.pipeline.services.llm import LLMConfig
+        from app.modules.voice_engine.services.llm import LLMConfig
 
         config = LLMConfig(
             provider="openai",
@@ -247,7 +247,7 @@ class TestLLMServiceHelpers:
 
     def test_default_presets_exist(self) -> None:
         """All expected provider presets are defined."""
-        from app.modules.pipeline.services.llm import DEFAULT_CONFIGS
+        from app.modules.voice_engine.services.llm import DEFAULT_CONFIGS
 
         assert "groq" in DEFAULT_CONFIGS
         assert "openai" in DEFAULT_CONFIGS
@@ -255,7 +255,7 @@ class TestLLMServiceHelpers:
 
     def test_get_default_config_groq(self) -> None:
         """get_default_config returns correct Groq config."""
-        from app.modules.pipeline.services.llm import get_default_config
+        from app.modules.voice_engine.services.llm import get_default_config
 
         config = get_default_config("groq")
         assert config.provider == "groq"
@@ -263,14 +263,14 @@ class TestLLMServiceHelpers:
 
     def test_get_default_config_unknown_raises(self) -> None:
         """get_default_config raises for unknown provider."""
-        from app.modules.pipeline.services.llm import get_default_config
+        from app.modules.voice_engine.services.llm import get_default_config
 
         with pytest.raises(ValueError, match="Unknown LLM provider"):
             get_default_config("nonexistent_provider")
 
     def test_build_function_schemas_empty(self) -> None:
         """build_function_schemas returns builtins when no custom functions."""
-        from app.modules.pipeline.services.llm import build_function_schemas
+        from app.modules.voice_engine.services.llm import build_function_schemas
 
         schemas = build_function_schemas({})
         assert isinstance(schemas, list)
@@ -281,7 +281,7 @@ class TestLLMServiceHelpers:
 
     def test_build_function_schemas_with_custom(self) -> None:
         """build_function_schemas includes custom agent functions."""
-        from app.modules.pipeline.services.llm import build_function_schemas
+        from app.modules.voice_engine.services.llm import build_function_schemas
 
         config = {
             "functions": [
@@ -305,7 +305,7 @@ class TestLLMServiceHelpers:
 
     def test_build_tools_schema_converts_openai_style_tools(self) -> None:
         """build_tools_schema converts OpenAI-style tool dicts into Pipecat ToolsSchema."""
-        from app.modules.pipeline.services.llm import build_tools_schema, build_function_schemas
+        from app.modules.voice_engine.services.llm import build_tools_schema, build_function_schemas
 
         tools_schema = build_tools_schema(build_function_schemas({}))
 
@@ -322,7 +322,7 @@ class TestTTSServiceHelpers:
 
     def test_tts_config_named_tuple(self) -> None:
         """TTSConfig NamedTuple has all required fields."""
-        from app.modules.pipeline.services.tts import TTSConfig
+        from app.modules.voice_engine.services.tts import TTSConfig
 
         config = TTSConfig(
             provider="cartesia",
@@ -337,7 +337,7 @@ class TestTTSServiceHelpers:
 
     def test_default_presets_exist(self) -> None:
         """All expected TTS provider presets are defined."""
-        from app.modules.pipeline.services.tts import DEFAULT_CONFIGS
+        from app.modules.voice_engine.services.tts import DEFAULT_CONFIGS
 
         assert "cartesia" in DEFAULT_CONFIGS
         assert "elevenlabs" in DEFAULT_CONFIGS
@@ -346,7 +346,7 @@ class TestTTSServiceHelpers:
 
     def test_get_default_config_cartesia(self) -> None:
         """get_default_config returns Cartesia Sonic-3 config."""
-        from app.modules.pipeline.services.tts import get_default_config
+        from app.modules.voice_engine.services.tts import get_default_config
 
         config = get_default_config("cartesia")
         assert config.provider == "cartesia"
@@ -354,28 +354,28 @@ class TestTTSServiceHelpers:
 
     def test_get_default_config_unknown_raises(self) -> None:
         """get_default_config raises for unknown provider."""
-        from app.modules.pipeline.services.tts import get_default_config
+        from app.modules.voice_engine.services.tts import get_default_config
 
         with pytest.raises(ValueError, match="Unknown TTS provider"):
             get_default_config("nonexistent")
 
     def test_resolve_voice_id_agent_override(self) -> None:
         """resolve_voice_id prefers agent-level voice_id."""
-        from app.modules.pipeline.services.tts import resolve_voice_id
+        from app.modules.voice_engine.services.tts import resolve_voice_id
 
         result = resolve_voice_id("agent-voice-123", {}, "cartesia")
         assert result == "agent-voice-123"
 
     def test_resolve_voice_id_config_fallback(self) -> None:
         """resolve_voice_id uses provider config when agent voice is None."""
-        from app.modules.pipeline.services.tts import resolve_voice_id
+        from app.modules.voice_engine.services.tts import resolve_voice_id
 
         result = resolve_voice_id(None, {"voice_id": "config-voice"}, "cartesia")
         assert result == "config-voice"
 
     def test_resolve_voice_id_default_fallback(self) -> None:
         """resolve_voice_id falls back to provider default."""
-        from app.modules.pipeline.services.tts import resolve_voice_id
+        from app.modules.voice_engine.services.tts import resolve_voice_id
 
         result = resolve_voice_id(None, {}, "cartesia")
         # Should get the Cartesia default voice
@@ -384,7 +384,7 @@ class TestTTSServiceHelpers:
 
     def test_resolve_voice_speed_default(self) -> None:
         """resolve_voice_speed returns 1.0 when not set."""
-        from app.modules.pipeline.services.tts import resolve_voice_speed
+        from app.modules.voice_engine.services.tts import resolve_voice_speed
 
         mock_agent = MagicMock(spec=[])
         result = resolve_voice_speed(mock_agent)
@@ -392,7 +392,7 @@ class TestTTSServiceHelpers:
 
     def test_resolve_voice_speed_from_agent(self) -> None:
         """resolve_voice_speed reads from agent attribute."""
-        from app.modules.pipeline.services.tts import resolve_voice_speed
+        from app.modules.voice_engine.services.tts import resolve_voice_speed
 
         mock_agent = MagicMock()
         mock_agent.voice_speed = 1.25
@@ -409,7 +409,7 @@ class TestCircuitBreaker:
     @pytest.mark.asyncio
     async def test_initial_state_closed(self) -> None:
         """Circuit breaker starts in CLOSED state."""
-        from app.modules.pipeline.services.circuit_breaker import (
+        from app.modules.voice_engine.services.circuit_breaker import (
             CircuitBreaker,
             CircuitState,
         )
@@ -421,7 +421,7 @@ class TestCircuitBreaker:
     @pytest.mark.asyncio
     async def test_opens_after_threshold(self) -> None:
         """Circuit opens after N consecutive failures."""
-        from app.modules.pipeline.services.circuit_breaker import (
+        from app.modules.voice_engine.services.circuit_breaker import (
             CircuitBreaker,
             CircuitState,
         )
@@ -441,7 +441,7 @@ class TestCircuitBreaker:
     @pytest.mark.asyncio
     async def test_should_use_fallback_when_open(self) -> None:
         """should_use_fallback returns True when circuit is open."""
-        from app.modules.pipeline.services.circuit_breaker import CircuitBreaker
+        from app.modules.voice_engine.services.circuit_breaker import CircuitBreaker
 
         cb = CircuitBreaker("test_provider", failure_threshold=2, recovery_timeout=60.0)
 
@@ -453,7 +453,7 @@ class TestCircuitBreaker:
     @pytest.mark.asyncio
     async def test_half_open_after_recovery_timeout(self) -> None:
         """Circuit transitions to HALF_OPEN after recovery timeout."""
-        from app.modules.pipeline.services.circuit_breaker import (
+        from app.modules.voice_engine.services.circuit_breaker import (
             CircuitBreaker,
             CircuitState,
         )
@@ -478,7 +478,7 @@ class TestCircuitBreaker:
     @pytest.mark.asyncio
     async def test_closes_on_success_in_half_open(self) -> None:
         """Circuit closes after success_threshold successes in HALF_OPEN."""
-        from app.modules.pipeline.services.circuit_breaker import (
+        from app.modules.voice_engine.services.circuit_breaker import (
             CircuitBreaker,
             CircuitState,
         )
@@ -507,7 +507,7 @@ class TestCircuitBreaker:
     @pytest.mark.asyncio
     async def test_reopens_on_failure_in_half_open(self) -> None:
         """Circuit re-opens if failure occurs in HALF_OPEN."""
-        from app.modules.pipeline.services.circuit_breaker import (
+        from app.modules.voice_engine.services.circuit_breaker import (
             CircuitBreaker,
             CircuitState,
         )
@@ -529,7 +529,7 @@ class TestCircuitBreaker:
     @pytest.mark.asyncio
     async def test_manual_reset(self) -> None:
         """Manual reset transitions circuit to CLOSED."""
-        from app.modules.pipeline.services.circuit_breaker import (
+        from app.modules.voice_engine.services.circuit_breaker import (
             CircuitBreaker,
             CircuitState,
         )
@@ -545,7 +545,7 @@ class TestCircuitBreaker:
     @pytest.mark.asyncio
     async def test_success_resets_failure_count(self) -> None:
         """Success in CLOSED state resets the failure count."""
-        from app.modules.pipeline.services.circuit_breaker import (
+        from app.modules.voice_engine.services.circuit_breaker import (
             CircuitBreaker,
             CircuitState,
         )
@@ -569,7 +569,7 @@ class TestProviderCircuitBreakerRegistry:
     @pytest.mark.asyncio
     async def test_get_or_create(self) -> None:
         """Registry creates and caches circuit breakers by name."""
-        from app.modules.pipeline.services.circuit_breaker import (
+        from app.modules.voice_engine.services.circuit_breaker import (
             ProviderCircuitBreakerRegistry,
         )
 
@@ -584,7 +584,7 @@ class TestProviderCircuitBreakerRegistry:
     @pytest.mark.asyncio
     async def test_get_status(self) -> None:
         """Registry returns status of all breakers."""
-        from app.modules.pipeline.services.circuit_breaker import (
+        from app.modules.voice_engine.services.circuit_breaker import (
             ProviderCircuitBreakerRegistry,
         )
 
@@ -608,7 +608,7 @@ class TestCallRecorder:
         """CallRecorder initializes with correct defaults."""
         from uuid import uuid4
 
-        from app.modules.pipeline.services.recording import CallRecorder
+        from app.modules.voice_engine.services.recording import CallRecorder
 
         call_id = uuid4()
         tenant_id = uuid4()
@@ -623,7 +623,7 @@ class TestCallRecorder:
         """Audio frames are accumulated in the buffer."""
         from uuid import uuid4
 
-        from app.modules.pipeline.services.recording import CallRecorder
+        from app.modules.voice_engine.services.recording import CallRecorder
 
         recorder = CallRecorder(call_id=uuid4(), tenant_id=uuid4())
         recorder.add_audio_frame(b"\x00" * 3200)
@@ -635,7 +635,7 @@ class TestCallRecorder:
         """Duration is calculated correctly from audio data."""
         from uuid import uuid4
 
-        from app.modules.pipeline.services.recording import CallRecorder
+        from app.modules.voice_engine.services.recording import CallRecorder
 
         recorder = CallRecorder(call_id=uuid4(), tenant_id=uuid4())
         # 16000 samples/sec * 2 bytes/sample * 1 channel = 32000 bytes/sec
@@ -648,7 +648,7 @@ class TestCallRecorder:
         """WAV output starts with RIFF header."""
         from uuid import uuid4
 
-        from app.modules.pipeline.services.recording import CallRecorder
+        from app.modules.voice_engine.services.recording import CallRecorder
 
         recorder = CallRecorder(call_id=uuid4(), tenant_id=uuid4())
         recorder.add_audio_frame(b"\x00" * 3200)
@@ -662,7 +662,7 @@ class TestCallRecorder:
         """Upload returns None when S3 credentials are not set."""
         from uuid import uuid4
 
-        from app.modules.pipeline.services.recording import CallRecorder
+        from app.modules.voice_engine.services.recording import CallRecorder
 
         recorder = CallRecorder(call_id=uuid4(), tenant_id=uuid4())
         recorder.add_audio_frame(b"\x00" * 3200)
@@ -676,7 +676,7 @@ class TestCallRecorder:
         """Upload returns None when no audio was recorded."""
         from uuid import uuid4
 
-        from app.modules.pipeline.services.recording import CallRecorder
+        from app.modules.voice_engine.services.recording import CallRecorder
 
         recorder = CallRecorder(call_id=uuid4(), tenant_id=uuid4())
         result = await recorder.upload()
@@ -686,7 +686,7 @@ class TestCallRecorder:
         """Reset clears the recording buffer."""
         from uuid import uuid4
 
-        from app.modules.pipeline.services.recording import CallRecorder
+        from app.modules.voice_engine.services.recording import CallRecorder
 
         recorder = CallRecorder(call_id=uuid4(), tenant_id=uuid4())
         recorder.add_audio_frame(b"\x00" * 3200)
@@ -705,7 +705,7 @@ class TestModuleExports:
 
     def test_pipeline_services_exports(self) -> None:
         """Pipeline services __init__.py exports all Phase 5 additions."""
-        from app.modules.pipeline.services import (
+        from app.modules.voice_engine.services import (
             LLMConfig,
             TTSConfig,
             CallRecorder,
@@ -727,7 +727,7 @@ class TestModuleExports:
 
     def test_pipeline_module_exports(self) -> None:
         """Pipeline __init__.py exports recording and circuit breaker."""
-        from app.modules.pipeline import (
+        from app.modules.voice_engine import (
             CallRecorder,
             CircuitBreaker,
             get_recording_url,
@@ -747,7 +747,7 @@ class TestPipecatProviderFactorySTT:
     @pytest.mark.asyncio
     async def test_get_stt_deepgram(self, db_session: AsyncMock) -> None:
         """get_stt returns DeepgramSTTService for deepgram provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "deepgram"
@@ -761,12 +761,12 @@ class TestPipecatProviderFactorySTT:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="dg-key",
             ),
@@ -780,7 +780,7 @@ class TestPipecatProviderFactorySTT:
     @pytest.mark.asyncio
     async def test_get_stt_groq_whisper(self, db_session: AsyncMock) -> None:
         """get_stt returns GroqSTTService for groq_whisper provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "groq_whisper"
@@ -794,12 +794,12 @@ class TestPipecatProviderFactorySTT:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="groq-key",
             ),
@@ -820,7 +820,7 @@ class TestPipecatProviderFactorySTT:
         """Groq Whisper falls back to DEFAULT_STT_MODEL when provider config omits a model."""
         from types import SimpleNamespace
 
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "groq_whisper"
@@ -839,16 +839,16 @@ class TestPipecatProviderFactorySTT:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="groq-key",
             ),
-            patch("app.modules.pipeline.factory.get_settings", return_value=settings),
+            patch("app.modules.voice_engine.factory.get_settings", return_value=settings),
             patch(
                 "pipecat.services.groq.stt.GroqSTTService",
             ) as mock_service_cls,
@@ -862,7 +862,7 @@ class TestPipecatProviderFactorySTT:
     @pytest.mark.asyncio
     async def test_get_stt_assemblyai(self, db_session: AsyncMock) -> None:
         """get_stt returns AssemblyAISTTService for assemblyai provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "assemblyai"
@@ -876,12 +876,12 @@ class TestPipecatProviderFactorySTT:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="assembly-key",
             ),
@@ -895,7 +895,7 @@ class TestPipecatProviderFactorySTT:
     @pytest.mark.asyncio
     async def test_get_stt_azure_speech(self, db_session: AsyncMock) -> None:
         """get_stt returns AzureSTTService for azure_speech provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "azure_speech"
@@ -909,12 +909,12 @@ class TestPipecatProviderFactorySTT:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="azure-speech-key",
             ),
@@ -933,7 +933,7 @@ class TestPipecatProviderFactorySTT:
         """Azure Speech STT can resolve from env fallback with region config."""
         from types import SimpleNamespace
 
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_agent = MagicMock()
         mock_agent.stt_provider_id = None
@@ -951,11 +951,11 @@ class TestPipecatProviderFactorySTT:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=None,
             ),
-            patch("app.modules.pipeline.factory.get_settings", return_value=settings),
+            patch("app.modules.voice_engine.factory.get_settings", return_value=settings),
             patch(
                 "pipecat.services.azure.stt.AzureSTTService",
             ) as mock_service_cls,
@@ -973,7 +973,7 @@ class TestPipecatProviderFactorySTT:
         db_session: AsyncMock,
     ) -> None:
         """Missing DB secrets should fall back to env keys in non-production."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.id = "provider-id"
@@ -989,26 +989,26 @@ class TestPipecatProviderFactorySTT:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 side_effect=Exception("should not be used directly"),
             ),
             patch(
-                "app.modules.pipeline.factory._resolve_db_api_key",
+                "app.modules.voice_engine.factory._resolve_db_api_key",
                 new_callable=AsyncMock,
                 side_effect=ValueError("Provider secret unavailable for groq_whisper"),
             ),
             patch(
-                "app.modules.pipeline.factory._provider_env_fallback_enabled",
+                "app.modules.voice_engine.factory._provider_env_fallback_enabled",
                 return_value=True,
             ),
             patch(
-                "app.modules.pipeline.factory._get_env_api_key",
+                "app.modules.voice_engine.factory._get_env_api_key",
                 return_value="groq-env-key",
             ),
             patch(
@@ -1028,7 +1028,7 @@ class TestPipecatProviderFactoryLLM:
     @pytest.mark.asyncio
     async def test_get_llm_openai(self, db_session: AsyncMock) -> None:
         """get_llm returns OpenAILLMService for openai provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "openai"
@@ -1044,12 +1044,12 @@ class TestPipecatProviderFactoryLLM:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="sk-test-key",
             ),
@@ -1066,7 +1066,7 @@ class TestPipecatProviderFactoryLLM:
     @pytest.mark.asyncio
     async def test_get_llm_groq(self, db_session: AsyncMock) -> None:
         """get_llm returns GroqLLMService for groq provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "groq"
@@ -1082,12 +1082,12 @@ class TestPipecatProviderFactoryLLM:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="gsk_test_key",
             ),
@@ -1101,7 +1101,7 @@ class TestPipecatProviderFactoryLLM:
     @pytest.mark.asyncio
     async def test_get_llm_anthropic(self, db_session: AsyncMock) -> None:
         """get_llm returns AnthropicLLMService for anthropic provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "anthropic"
@@ -1117,12 +1117,12 @@ class TestPipecatProviderFactoryLLM:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="anthropic-key",
             ),
@@ -1139,7 +1139,7 @@ class TestPipecatProviderFactoryLLM:
     @pytest.mark.asyncio
     async def test_get_llm_cerebras(self, db_session: AsyncMock) -> None:
         """get_llm returns CerebrasLLMService for cerebras provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "cerebras"
@@ -1155,12 +1155,12 @@ class TestPipecatProviderFactoryLLM:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="cerebras-key",
             ),
@@ -1177,7 +1177,7 @@ class TestPipecatProviderFactoryLLM:
     @pytest.mark.asyncio
     async def test_get_llm_azure_openai(self, db_session: AsyncMock) -> None:
         """get_llm returns AzureLLMService for azure_openai provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "azure_openai"
@@ -1196,12 +1196,12 @@ class TestPipecatProviderFactoryLLM:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="azure-openai-key",
             ),
@@ -1219,7 +1219,7 @@ class TestPipecatProviderFactoryLLM:
     @pytest.mark.asyncio
     async def test_get_llm_unknown_provider_raises(self, db_session: AsyncMock) -> None:
         """get_llm raises ValueError for unknown provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "unknown_llm"
@@ -1235,12 +1235,12 @@ class TestPipecatProviderFactoryLLM:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="test-key",
             ),
@@ -1253,7 +1253,7 @@ class TestPipecatProviderFactoryLLM:
         """Production runtime must not fall back to env provider keys."""
         from types import SimpleNamespace
 
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_agent = MagicMock()
         mock_agent.llm_provider_id = None
@@ -1270,12 +1270,12 @@ class TestPipecatProviderFactoryLLM:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=None,
             ),
-            patch("app.modules.pipeline.factory.get_settings", return_value=settings),
-            patch("app.modules.pipeline.factory._get_env_api_key", return_value="sk-env-key"),
+            patch("app.modules.voice_engine.factory.get_settings", return_value=settings),
+            patch("app.modules.voice_engine.factory._get_env_api_key", return_value="sk-env-key"),
         ):
             with pytest.raises(ValueError, match="add a tenant or global provider key in the platform"):
                 await PipecatProviderFactory.get_llm(mock_agent, db_session)
@@ -1287,7 +1287,7 @@ class TestPipecatProviderFactoryTTS:
     @pytest.mark.asyncio
     async def test_get_tts_cartesia(self, db_session: AsyncMock) -> None:
         """get_tts returns CartesiaTTSService for cartesia provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "cartesia"
@@ -1303,12 +1303,12 @@ class TestPipecatProviderFactoryTTS:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="cartesia-key",
             ),
@@ -1326,7 +1326,7 @@ class TestPipecatProviderFactoryTTS:
     @pytest.mark.asyncio
     async def test_get_tts_elevenlabs(self, db_session: AsyncMock) -> None:
         """get_tts returns ElevenLabsTTSService for elevenlabs provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "elevenlabs"
@@ -1342,12 +1342,12 @@ class TestPipecatProviderFactoryTTS:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="el-key",
             ),
@@ -1361,7 +1361,7 @@ class TestPipecatProviderFactoryTTS:
     @pytest.mark.asyncio
     async def test_get_tts_groq(self, db_session: AsyncMock) -> None:
         """get_tts returns GroqTTSService for groq_tts provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "groq_tts"
@@ -1380,12 +1380,12 @@ class TestPipecatProviderFactoryTTS:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="groq-tts-key",
             ),
@@ -1403,7 +1403,7 @@ class TestPipecatProviderFactoryTTS:
     @pytest.mark.asyncio
     async def test_get_tts_inworld(self, db_session: AsyncMock) -> None:
         """get_tts returns InworldTTSService for inworld provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "inworld"
@@ -1422,12 +1422,12 @@ class TestPipecatProviderFactoryTTS:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="inworld-key",
             ),
@@ -1445,7 +1445,7 @@ class TestPipecatProviderFactoryTTS:
     @pytest.mark.asyncio
     async def test_get_tts_openai(self, db_session: AsyncMock) -> None:
         """get_tts returns OpenAITTSService for openai_tts provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "openai_tts"
@@ -1461,12 +1461,12 @@ class TestPipecatProviderFactoryTTS:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="openai-tts-key",
             ),
@@ -1483,7 +1483,7 @@ class TestPipecatProviderFactoryTTS:
     @pytest.mark.asyncio
     async def test_get_tts_lmnt(self, db_session: AsyncMock) -> None:
         """get_tts returns LmntTTSService for lmnt provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "lmnt"
@@ -1499,12 +1499,12 @@ class TestPipecatProviderFactoryTTS:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="lmnt-key",
             ),
@@ -1521,7 +1521,7 @@ class TestPipecatProviderFactoryTTS:
     @pytest.mark.asyncio
     async def test_get_tts_azure_speech(self, db_session: AsyncMock) -> None:
         """get_tts returns AzureTTSService for azure_speech provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "azure_speech"
@@ -1537,12 +1537,12 @@ class TestPipecatProviderFactoryTTS:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="azure-speech-key",
             ),
@@ -1561,7 +1561,7 @@ class TestPipecatProviderFactoryTTS:
     @pytest.mark.asyncio
     async def test_get_tts_unknown_provider_raises(self, db_session: AsyncMock) -> None:
         """get_tts raises ValueError for unknown provider."""
-        from app.modules.pipeline.factory import PipecatProviderFactory
+        from app.modules.voice_engine.factory import PipecatProviderFactory
 
         mock_key = MagicMock()
         mock_key.provider_name = "unknown_tts"
@@ -1577,12 +1577,12 @@ class TestPipecatProviderFactoryTTS:
 
         with (
             patch(
-                "app.modules.pipeline.factory._get_provider_key",
+                "app.modules.voice_engine.factory._get_provider_key",
                 new_callable=AsyncMock,
                 return_value=mock_key,
             ),
             patch(
-                "app.modules.pipeline.factory.resolve_stored_secret",
+                "app.modules.voice_engine.factory.resolve_stored_secret",
                 new_callable=AsyncMock,
                 return_value="test-key",
             ),

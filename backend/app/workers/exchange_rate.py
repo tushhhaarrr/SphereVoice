@@ -32,7 +32,7 @@ def _run_async(coro):  # noqa: ANN001
 
 async def _refresh_rate() -> dict[str, str]:
     from app.core.database import async_session_factory
-    from app.modules.pricing.exchange_rate import ExchangeRateService
+    from app.modules.billing.exchange_rate import ExchangeRateService
 
     async with async_session_factory() as db:
         rate = await ExchangeRateService.fetch_and_store(db)

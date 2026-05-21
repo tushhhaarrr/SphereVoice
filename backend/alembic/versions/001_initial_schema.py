@@ -389,7 +389,7 @@ def upgrade() -> None:
     op.execute("""
         DO $$
         BEGIN
-            IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'SphereVoice_app') THEN
+            IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'spherevoice_app') THEN
                 CREATE ROLE SphereVoice_app NOLOGIN;
             END IF;
         END
@@ -638,7 +638,7 @@ def downgrade() -> None:
     op.execute("""
         DO $$
         BEGIN
-            IF EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'SphereVoice_app') THEN
+            IF EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'spherevoice_app') THEN
                 EXECUTE 'REVOKE ALL ON ALL TABLES IN SCHEMA public FROM SphereVoice_app';
                 EXECUTE 'REVOKE USAGE ON SCHEMA public FROM SphereVoice_app';
                 EXECUTE 'DROP ROLE SphereVoice_app';

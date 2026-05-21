@@ -9,7 +9,7 @@ import pytest
 from httpx import AsyncClient
 
 from app.modules.agents.models import Agent
-from app.modules.auth.models import Tenant, User
+from app.modules.authentication.models import Tenant, User
 from app.modules.calls.models import Call
 from app.modules.phone_numbers.models import PhoneNumber
 from tests.conftest import TENANT_1_ID, TENANT_2_ID

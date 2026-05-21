@@ -248,7 +248,7 @@ class TestAgentVersioning:
         test_tenant: object,
     ) -> None:
         """Runtime should use the latest published snapshot, not newer unsaved draft edits."""
-        from app.modules.pipeline.orchestrator import CallOrchestrator
+        from app.modules.voice_engine.orchestrator import CallOrchestrator
 
         stt_provider_resp = await client.post(
             "/api/v1/providers",

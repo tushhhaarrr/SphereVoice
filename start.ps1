@@ -198,8 +198,8 @@ finally {
 # Grant permissions (requires psql on PATH or Docker exec)
 try {
     $env:PGPASSWORD = "postgres"
-    $grantSql = "GRANT ALL ON ALL TABLES IN SCHEMA public TO vox_app; GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO vox_app;"
-    & psql -h localhost -p 5434 -U postgres -d vox_dev -c $grantSql 2>$null
+    $grantSql = "GRANT ALL ON ALL TABLES IN SCHEMA public TO spherevoice_app; GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO spherevoice_app;"
+    & psql -h localhost -p 5434 -U postgres -d spherevoice_dev -c $grantSql 2>$null
 }
 catch { }
 finally { $env:PGPASSWORD = $null }
@@ -207,7 +207,7 @@ finally { $env:PGPASSWORD = $null }
 # Seed data if empty
 try {
     $env:PGPASSWORD = "postgres"
-    $tenantCount = & psql -h localhost -p 5434 -U postgres -d vox_dev -tAc "SELECT count(*) FROM tenants" 2>$null
+    $tenantCount = & psql -h localhost -p 5434 -U postgres -d spherevoice_dev -tAc "SELECT count(*) FROM nexus_registry" 2>$null
     $env:PGPASSWORD = $null
     $tenantCount = ($tenantCount -replace '\s', '')
     if (-not $tenantCount) { $tenantCount = "0" }

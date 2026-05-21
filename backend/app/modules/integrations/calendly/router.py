@@ -24,7 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.dependencies import get_db, set_tenant_context
 from app.core.exceptions import ValidationError as SphereVoiceValidationError
-from app.modules.auth import User, get_current_user_model, require_write
+from app.modules.authentication import User, get_current_user_model, require_write
 from app.modules.integrations.calendly.oauth import CalendlyOAuthService, _verify_oauth_state
 from app.modules.integrations.calendly.schemas import (
     CalendlyAvailableTime,

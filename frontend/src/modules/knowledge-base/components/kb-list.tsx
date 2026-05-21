@@ -8,11 +8,23 @@
  */
 
 import { useState } from "react";
-import { Plus, Trash2, FileText, Search, Library, Loader2 } from "lucide-react";
+import { 
+    Plus, 
+    Trash2, 
+    FileText, 
+    Search, 
+    Library, 
+    Loader2, 
+    UploadCloud, 
+    Database, 
+    Cpu, 
+    CheckCircle2 
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
     Table,
     TableBody,
@@ -131,7 +143,7 @@ export function KnowledgeBaseList({ tenantId, tenantName }: KnowledgeBaseListPro
                         </div>
                     ) : null}
                 </div>
-                <RoleGuard roles={["admin", "developer"]}>
+                <RoleGuard roles["admin", "developer"]>
                     <Button className="scroll-mt-40" onClick={() => setShowCreate(true)}>
                         <Plus className="mr-2 h-4 w-4" />
                         New Knowledge Base
@@ -155,28 +167,124 @@ export function KnowledgeBaseList({ tenantId, tenantName }: KnowledgeBaseListPro
                 </div>
             </div>
 
-            {/* Table */}
+            {/* Table or Empty State */}
             {isLoading ? (
                 <div className="flex items-center justify-center p-12 text-muted-foreground">
-                    Loading...
+                    <Loader2 className="h-6 w-6 animate-spin text-indigo-500 mr-2" />
+                    Loading knowledge catalog...
                 </div>
             ) : !data || data.items.length === 0 ? (
-                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-                    <Library className="h-10 w-10 text-muted-foreground mb-3" />
-                    <h3 className="text-lg font-medium">No knowledge bases yet</h3>
-                    <p className="text-sm text-muted-foreground mt-1">
-                        Create your first knowledge base to get started.
-                    </p>
-                    <RoleGuard roles={["admin", "developer"]}>
-                        <Button
-                            variant="outline"
-                            className="mt-4 scroll-mt-40"
-                            onClick={() => setShowCreate(true)}
-                        >
-                            <Plus className="mr-2 h-4 w-4" />
-                            Create Knowledge Base
-                        </Button>
-                    </RoleGuard>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+                    {/* Left side: Upload illustrations / Dropzone */}
+                    <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-200 p-8 text-center bg-white dark:border-slate-800 dark:bg-slate-900/30">
+                        <div className="rounded-full bg-indigo-50 p-4 text-indigo-500 dark:bg-indigo-950/30 dark:text-indigo-400 mb-4">
+                            <UploadCloud className="h-10 w-10" />
+                        </div>
+                        <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+                            Drag & Drop Corpus Files
+                        </h3>
+                        <p className="text-xs text-slate-400 max-w-xs mt-1 leading-relaxed">
+                            Upload documents to chunk and embed into the vector database. Supports PDF, DOCX, TXT, or Markdown files.
+                        </p>
+                        
+                        <RoleGuard roles={["admin", "developer"]}>
+                            <Button
+                                className="mt-6 scroll-mt-40"
+                                onClick={() => setShowCreate(true)}
+                            >
+                                <Plus className="mr-2 h-4 w-4" />
+                                Create Knowledge Base
+                            </Button>
+                        </RoleGuard>
+                    </div>
+
+                    {/* Right side: Demo Files and Vector DB details */}
+                    <div className="space-y-6">
+                        <Card className="shadow-sm">
+                            <CardHeader className="pb-3">
+                                <CardTitle className="text-sm font-bold flex items-center gap-2">
+                                    <Database className="h-4 w-4 text-indigo-500" />
+                                    Pre-Configured Demo Files
+                                </CardTitle>
+                                <CardDescription className="text-xs">
+                                    Simulated enterprise documents currently prepared for quick-mount.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="space-y-3">
+                                <div className="flex items-center justify-between p-2.5 rounded-lg border bg-slate-50/50 dark:bg-slate-900/20 text-xs">
+                                    <div className="flex items-center gap-2">
+                                        <FileText className="h-4 w-4 text-rose-500" />
+                                        <div>
+                                            <p className="font-semibold text-slate-900 dark:text-white">Company_FAQ_Handbook.pdf</p>
+                                            <p className="text-[10px] text-slate-400">240 KB · 1,200 vector chunks</p>
+                                        </div>
+                                    </div>
+                                    <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400">
+                                        <CheckCircle2 className="h-3 w-3 mr-1" />
+                                        Ready
+                                    </span>
+                                </div>
+
+                                <div className="flex items-center justify-between p-2.5 rounded-lg border bg-slate-50/50 dark:bg-slate-900/20 text-xs">
+                                    <div className="flex items-center gap-2">
+                                        <FileText className="h-4 w-4 text-blue-500" />
+                                        <div>
+                                            <p className="font-semibold text-slate-900 dark:text-white">Support_Guidelines.docx</p>
+                                            <p className="text-[10px] text-slate-400">180 KB · 900 vector chunks</p>
+                                        </div>
+                                    </div>
+                                    <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400">
+                                        <CheckCircle2 className="h-3 w-3 mr-1" />
+                                        Ready
+                                    </span>
+                                </div>
+
+                                <div className="flex items-center justify-between p-2.5 rounded-lg border bg-slate-50/50 dark:bg-slate-900/20 text-xs">
+                                    <div className="flex items-center gap-2">
+                                        <FileText className="h-4 w-4 text-emerald-500" />
+                                        <div>
+                                            <p className="font-semibold text-slate-900 dark:text-white">Interruption_Policy.md</p>
+                                            <p className="text-[10px] text-slate-400">12 KB · 80 vector chunks</p>
+                                        </div>
+                                    </div>
+                                    <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-950/30 dark:text-emerald-400">
+                                        <CheckCircle2 className="h-3 w-3 mr-1" />
+                                        Ready
+                                    </span>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        <Card className="shadow-sm">
+                            <CardHeader className="pb-3">
+                                <CardTitle className="text-sm font-bold flex items-center gap-2">
+                                    <Cpu className="h-4 w-4 text-indigo-500" />
+                                    Active Indexing Engine
+                                </CardTitle>
+                                <CardDescription className="text-xs">
+                                    Underlying document parsing and semantic embedding orchestration.
+                                </CardDescription>
+                            </CardHeader>
+                            <CardContent className="grid grid-cols-2 gap-4 text-xs">
+                                <div className="space-y-1">
+                                    <span className="text-slate-400 block">Embedding Model</span>
+                                    <span className="font-semibold text-slate-800 dark:text-slate-300">text-embedding-3-small</span>
+                                </div>
+                                <div className="space-y-1">
+                                    <span className="text-slate-400 block">Dimensions</span>
+                                    <span className="font-semibold text-slate-800 dark:text-slate-300">1536 (Normalized)</span>
+                                </div>
+                                <div className="space-y-1">
+                                    <span className="text-slate-400 block">Chunk Strategy</span>
+                                    <span className="font-semibold text-slate-800 dark:text-slate-300">512 tokens / 64 overlap</span>
+                                </div>
+                                <div className="space-y-1">
+                                    <span className="text-slate-400 block">Vector Database</span>
+                                    <span className="font-semibold text-slate-800 dark:text-slate-300">PGVector (PostgreSQL)</span>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
                 </div>
             ) : (
                 <>

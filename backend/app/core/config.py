@@ -137,6 +137,23 @@ class Settings(BaseSettings):
     HUBSPOT_CLIENT_ID: str = ""
     SALESFORCE_CLIENT_ID: str = ""
 
+    # ── Secret Storage Backend ─────────────────────────────────
+    # Set to "azure_key_vault" to store global provider secrets in Azure Key Vault.
+    # Leave empty (default) to store them encrypted in the database.
+    GLOBAL_PROVIDER_SECRET_BACKEND: str = ""
+    GLOBAL_PROVIDER_SECRETS_IN_KEY_VAULT: bool = False
+    AZURE_KEY_VAULT_URL: str = ""
+
+    # ── Azure Speech Region ────────────────────────────────────
+    AZURE_SPEECH_REGION: str = "eastus"
+
+    # ── Additional Provider Keys ───────────────────────────────
+    GEMINI_API_KEY: str = ""
+    DEEPSEEK_API_KEY: str = ""
+    COHERE_API_KEY: str = ""
+    MISTRAL_API_KEY: str = ""
+    PLAYHT_API_KEY: str = ""
+
 
 @lru_cache
 def get_settings() -> Settings:

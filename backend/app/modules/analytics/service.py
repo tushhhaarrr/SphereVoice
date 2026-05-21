@@ -23,7 +23,7 @@ from app.core.exceptions import ConflictError, NotFoundError
 from app.core.security import hash_password
 from app.modules.analytics.models import ArchitecturalBlueprint, EchoLog, TelemetryRollup
 from app.modules.agents.models import CognitiveNode
-from app.modules.auth.models import Tenant, User, UserInvitation
+from app.modules.authentication.models import Tenant, User, UserInvitation
 from app.modules.calls.models import VoiceEngine
 from app.modules.knowledge_base.models import KnowledgeBase
 from app.modules.phone_numbers.models import IngressConduit
@@ -544,7 +544,7 @@ class IdentityMatrixManager:
         inviter_sig: UUID | None = None,
     ) -> tuple:
         """Manifests a new identity invitation intent within the substrate."""
-        from app.modules.auth.service import AuthService
+        from app.modules.authentication.service import AuthService
 
         return await AuthService.create_invitation(
             db,

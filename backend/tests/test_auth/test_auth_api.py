@@ -57,7 +57,7 @@ class TestLogin:
         self, client: AsyncClient, db_session: object, admin_user: object
     ) -> None:
         """Inactive user cannot log in."""
-        from app.modules.auth.models import User
+        from app.modules.authentication.models import User
         from sqlalchemy import update
 
         await db_session.execute(  # type: ignore[union-attr]

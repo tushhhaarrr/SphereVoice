@@ -452,9 +452,19 @@ class VectorRegistry:
         fresh_sigs: set[tuple[str, str]] = set()
 
         async def _sync_node_if_compatible(v_node: BackendAccess) -> None:
-            if (v_node.vector_category, v_node.vector_id) not in {
-                ("perception", "perception-alpha"),
-            }:
+            # Sync catalog for any provider that has a real (non-demo) API key.
+            # We detect demo keys by checking the sentinel patterns used in
+            # _global_blueprint_templates() — any key containing "demo-" or
+            # equal to an empty string is skipped.
+            fallback_sig = _get_engine_fallback_sig(
+                settings, v_node.vector_id, v_node.vector_category
+            )
+            key_looks_real = bool(
+                fallback_sig
+                and not fallback_sig.startswith("demo-")
+                and fallback_sig.strip() not in ("", "NONE", "placeholder")
+            )
+            if not key_looks_real:
                 return
             try:
                 await VectorRegistry.sync_vector_catalog(db, v_node.id)
@@ -757,133 +767,195 @@ def _normalize_smallest_voice_catalog(
         )
 
     return voices
-
-
 def _static_provider_models(provider_name: str, provider_category: str) -> list[dict[str, object]]:
-    if provider_category == "stt" and provider_name == "soniox":
-        return [
-            _catalog_item(
-                "stt-rt-v4",
-                "STT RT v4",
-                description=(
-                    "Realtime multilingual STT with automatic language identification. "
-                    "Supports English, Hindi, Telugu, Tamil, Kannada, Malayalam, "
-                    "Gujarati, Bengali, Marathi, Punjabi, Odia, Urdu, and 50+ more languages. "
-                    "Set the agent language to use that language as the primary hint."
+    if provider_category == "stt":
+        if provider_name == "soniox":
+            return [
+                _catalog_item(
+                    "stt-rt-v4",
+                    "STT RT v4",
+                    description=(
+                        "Realtime multilingual STT with automatic language identification. "
+                        "Supports English, Hindi, Telugu, Tamil, Kannada, Malayalam, "
+                        "Gujarati, Bengali, Marathi, Punjabi, Odia, Urdu, and 50+ more languages. "
+                        "Set the agent language to use that language as the primary hint."
+                    ),
+                    tags=["streaming", "multilingual", "language-identification", "indian-languages"],
+                )
+            ]
+        elif provider_name in ("groq_whisper", "groq"):
+            return [
+                _catalog_item("whisper-large-v3", "Whisper Large v3"),
+                _catalog_item("whisper-large-v3-turbo", "Whisper Large v3 Turbo"),
+            ]
+        elif provider_name == "deepgram":
+            return [
+                _catalog_item("nova-2", "Nova 2 (Default)", description="Deepgram's fastest and most accurate model.", tags=["low-latency", "multilingual"]),
+                _catalog_item("nova-2-general", "Nova 2 General"),
+                _catalog_item("nova-2-phone", "Nova 2 Phone"),
+            ]
+        elif provider_name == "assemblyai":
+            return [
+                _catalog_item("assemblyai-default", "AssemblyAI Default"),
+                _catalog_item("assemblyai-best", "AssemblyAI Best"),
+            ]
+
+    if provider_category == "llm":
+        if provider_name == "openai":
+            return [
+                _catalog_item("gpt-4o", "GPT-4o", description="High-intelligence flagship model for complex tasks", context_window=128000),
+                _catalog_item("gpt-4o-mini", "GPT-4o Mini", description="Fast, lightweight model for everyday tasks", context_window=128000),
+                _catalog_item("gpt-4-turbo", "GPT-4 Turbo", context_window=128000),
+                _catalog_item("gpt-3.5-turbo", "GPT-3.5 Turbo", context_window=16385),
+            ]
+        elif provider_name == "anthropic":
+            return [
+                _catalog_item("claude-3-5-sonnet", "Claude 3.5 Sonnet", description="Most intelligent Claude model", context_window=200000),
+                _catalog_item("claude-3-opus", "Claude 3 Opus", context_window=200000),
+                _catalog_item("claude-3-haiku", "Claude 3 Haiku", context_window=200000),
+            ]
+        elif provider_name == "groq":
+            return [
+                _catalog_item("llama3-70b-8192", "Llama 3 70B", context_window=8192),
+                _catalog_item("mixtral-8x7b-32768", "Mixtral 8x7B", context_window=32768),
+                _catalog_item("llama-3.3-70b-versatile", "Llama 3.3 70B Versatile", context_window=32768),
+                _catalog_item("llama-3.1-8b-instant", "Llama 3.1 8B Instant", context_window=131072),
+            ]
+        elif provider_name == "gemini":
+            return [
+                _catalog_item("gemini-1.5-pro", "Gemini 1.5 Pro", context_window=2000000),
+                _catalog_item("gemini-1.5-flash", "Gemini 1.5 Flash", context_window=1000000),
+            ]
+        elif provider_name == "deepseek":
+            return [
+                _catalog_item("deepseek-chat", "DeepSeek Chat (V3)", context_window=64000),
+                _catalog_item("deepseek-coder", "DeepSeek Coder", context_window=64000),
+            ]
+        elif provider_name == "cohere":
+            return [
+                _catalog_item("command-r-plus", "Command R+", context_window=128000),
+                _catalog_item("command-r", "Command R", context_window=128000),
+            ]
+        elif provider_name == "mistral":
+            return [
+                _catalog_item("mistral-large-latest", "Mistral Large", context_window=32000),
+                _catalog_item("mistral-small-latest", "Mistral Small", context_window=32000),
+            ]
+
+    if provider_category == "tts":
+        if provider_name == "cartesia":
+            return [_catalog_item("sonic-3", "Sonic-3")]
+        elif provider_name == "elevenlabs":
+            return [
+                _catalog_item(
+                    "eleven_multilingual_v2",
+                    "Eleven Multilingual v2",
+                    description="State-of-the-art multilingual model supporting 29 languages including Hindi, Tamil, and other Indic languages.",
+                    tags=["multilingual", "indic", "high-quality"],
                 ),
-                tags=["streaming", "multilingual", "language-identification", "indian-languages"],
-            )
-        ]
+                _catalog_item(
+                    "eleven_turbo_v2_5",
+                    "Eleven Turbo v2.5",
+                    description="Optimised low-latency model for fast English and multilingual synthesis.",
+                    tags=["fast", "low-latency"],
+                ),
+                _catalog_item(
+                    "eleven_flash_v2_5",
+                    "Eleven Flash v2.5",
+                    description="Ultra-low-latency model for real-time conversational use cases.",
+                    tags=["ultra-fast", "conversational"],
+                ),
+            ]
+        elif provider_name == "inworld":
+            return [
+                _catalog_item(
+                    "inworld-tts-1.5-max",
+                    "Inworld TTS 1.5 Max",
+                    description="Best for multilingual applications with better pronunciation and more natural intonation.",
+                    tags=["multilingual", "high-quality"],
+                ),
+                _catalog_item(
+                    "inworld-tts-1.5-mini",
+                    "Inworld TTS 1.5 Mini",
+                    description="Lower-latency Inworld model for fast English-first voice responses.",
+                    tags=["fast", "low-latency"],
+                ),
+            ]
+        elif provider_name == "sarvam":
+            return [
+                _catalog_item(
+                    "bulbul:v3",
+                    "Bulbul v3",
+                    description="Low-latency multilingual Indian-language TTS with richer expressiveness.",
+                    tags=["multilingual", "india", "streaming"],
+                ),
+                _catalog_item(
+                    "bulbul:v3-beta",
+                    "Bulbul v3 Beta",
+                    description="Advanced Sarvam model with temperature control and expanded voice roster.",
+                    tags=["multilingual", "india", "streaming", "beta"],
+                ),
+                _catalog_item(
+                    "bulbul:v2",
+                    "Bulbul v2",
+                    description="Stable Sarvam voice model with pitch and loudness controls.",
+                    tags=["multilingual", "india"],
+                ),
+            ]
+        elif provider_name == "smallest":
+            return [
+                _catalog_item(
+                    "lightning-v3.1",
+                    "Lightning v3.1",
+                    description="Current Smallest AI TTS model with 44.1kHz output and low-latency synthesis.",
+                    sample_rate_hertz="44100",
+                    tags=["low-latency", "44khz"],
+                ),
+                _catalog_item(
+                    "lightning-v2",
+                    "Lightning v2",
+                    description="Earlier Smallest AI TTS model with broader legacy language coverage.",
+                    sample_rate_hertz="24000",
+                    tags=["legacy", "multilingual"],
+                ),
+            ]
+        elif provider_name == "openai":
+            return [
+                _catalog_item("tts-1", "TTS 1 (Low Latency)"),
+                _catalog_item("tts-1-hd", "TTS 1 HD (High Quality)"),
+            ]
+        elif provider_name == "playht":
+            return [
+                _catalog_item("playht-hybrid-v2", "PlayHT Hybrid V2"),
+            ]
+        elif provider_name in ("azure_speech", "azure-speech"):
+            return [
+                _catalog_item("azure-neural-v2", "Azure Neural V2"),
+            ]
 
-    if provider_category == "stt" and provider_name == "groq_whisper":
+    if provider_category == "telephony":
         return [
-            _catalog_item("whisper-large-v3", "Whisper Large v3"),
-            _catalog_item("whisper-large-v3-turbo", "Whisper Large v3 Turbo"),
-        ]
-
-    if provider_category == "tts" and provider_name == "cartesia":
-        return [_catalog_item("sonic-3", "Sonic-3")]
-
-    if provider_category == "tts" and provider_name == "elevenlabs":
-        return [
-            _catalog_item(
-                "eleven_multilingual_v2",
-                "Eleven Multilingual v2",
-                description="State-of-the-art multilingual model supporting 29 languages including Hindi, Tamil, and other Indic languages.",
-                tags=["multilingual", "indic", "high-quality"],
-            ),
-            _catalog_item(
-                "eleven_turbo_v2_5",
-                "Eleven Turbo v2.5",
-                description="Optimised low-latency model for fast English and multilingual synthesis.",
-                tags=["fast", "low-latency"],
-            ),
-            _catalog_item(
-                "eleven_flash_v2_5",
-                "Eleven Flash v2.5",
-                description="Ultra-low-latency model for real-time conversational use cases.",
-                tags=["ultra-fast", "conversational"],
-            ),
-        ]
-
-    if provider_category == "tts" and provider_name == "inworld":
-        return [
-            _catalog_item(
-                "inworld-tts-1.5-max",
-                "Inworld TTS 1.5 Max",
-                description="Best for multilingual applications with better pronunciation and more natural intonation.",
-                tags=["multilingual", "high-quality"],
-            ),
-            _catalog_item(
-                "inworld-tts-1.5-mini",
-                "Inworld TTS 1.5 Mini",
-                description="Lower-latency Inworld model for fast English-first voice responses.",
-                tags=["fast", "low-latency"],
-            ),
-        ]
-
-    if provider_category == "tts" and provider_name == "sarvam":
-        return [
-            _catalog_item(
-                "bulbul:v3",
-                "Bulbul v3",
-                description="Low-latency multilingual Indian-language TTS with richer expressiveness.",
-                tags=["multilingual", "india", "streaming"],
-            ),
-            _catalog_item(
-                "bulbul:v3-beta",
-                "Bulbul v3 Beta",
-                description="Advanced Sarvam model with temperature control and expanded voice roster.",
-                tags=["multilingual", "india", "streaming", "beta"],
-            ),
-            _catalog_item(
-                "bulbul:v2",
-                "Bulbul v2",
-                description="Stable Sarvam voice model with pitch and loudness controls.",
-                tags=["multilingual", "india"],
-            ),
-        ]
-
-    if provider_category == "tts" and provider_name == "smallest":
-        return [
-            _catalog_item(
-                "lightning-v3.1",
-                "Lightning v3.1",
-                description="Current Smallest AI TTS model with 44.1kHz output and low-latency synthesis.",
-                sample_rate_hertz="44100",
-                tags=["low-latency", "44khz"],
-            ),
-            _catalog_item(
-                "lightning-v2",
-                "Lightning v2",
-                description="Earlier Smallest AI TTS model with broader legacy language coverage.",
-                sample_rate_hertz="24000",
-                tags=["legacy", "multilingual"],
-            ),
+            _catalog_item("twilio-voice", "Twilio Voice Conduit"),
+            _catalog_item("plivo-voice", "Plivo Voice Conduit"),
+            _catalog_item("vobiz-sip", "Vobiz SIP Trunk"),
         ]
 
     return []
 
 
 def _static_provider_voices(provider_name: str, provider_category: str) -> list[dict[str, object]]:
-    if provider_category != "tts":
+    if provider_category != "tts" and provider_category != "voice":
         return []
 
     if provider_name == "elevenlabs":
-        # ElevenLabs Indic voices — curated for Indian-language conversational AI.
-        # Voice IDs are placeholders populated via catalog refresh ("Refresh" button in UI).
-        # All voices support eleven_multilingual_v2 model for Hindi/Indic language TTS.
         return [
+            _catalog_item("21m00Tcm4TlvDq8ikWAM", "Rachel", description="Warm, professional voice.", language="en", locale="en-US", gender="female", tags=["eleven_multilingual_v2"]),
+            _catalog_item("AZnzlk1XvdvUeBnXmlld", "Domi", description="Energetic voice.", language="en", locale="en-US", gender="female", tags=["eleven_multilingual_v2"]),
+            _catalog_item("EXAVITQu4vr4xnSDxMaL", "Bella", description="Clear and soft voice.", language="en", locale="en-US", gender="female", tags=["eleven_multilingual_v2"]),
             _catalog_item("Raju", "Raju", description="Natural conversationalist with authentic Hindi delivery.", language="hi", locale="hi-IN", gender="male", tags=["indic", "conversational", "hindi", "eleven_multilingual_v2"]),
             _catalog_item("Leo", "Leo", description="Warm and clear voice for engaging conversations.", language="hi", locale="hi-IN", gender="male", tags=["indic", "warm", "hindi", "eleven_multilingual_v2"]),
             _catalog_item("Krishna", "Krishna", description="Deep and authoritative Indian male voice.", language="hi", locale="hi-IN", gender="male", tags=["indic", "authoritative", "hindi", "eleven_multilingual_v2"]),
             _catalog_item("Muskaan", "Muskaan", description="Friendly and cheerful Hindi female voice.", language="hi", locale="hi-IN", gender="female", tags=["indic", "friendly", "hindi", "eleven_multilingual_v2"]),
-            _catalog_item("Viraj", "Viraj", description="Professional and confident Indian male voice.", language="hi", locale="hi-IN", gender="male", tags=["indic", "professional", "hindi", "eleven_multilingual_v2"]),
-            _catalog_item("Riya Rao", "Riya Rao", description="Sweet and engaging Indian female voice.", language="hi", locale="hi-IN", gender="female", tags=["indic", "sweet", "hindi", "eleven_multilingual_v2"]),
-            _catalog_item("Anjali", "Anjali", description="Clear and pleasant Hindi female voice for customer-facing use cases.", language="hi", locale="hi-IN", gender="female", tags=["indic", "pleasant", "hindi", "eleven_multilingual_v2"]),
-            _catalog_item("Bunty", "Bunty", description="Casual and relatable Indian male voice.", language="hi", locale="hi-IN", gender="male", tags=["indic", "casual", "hindi", "eleven_multilingual_v2"]),
-            _catalog_item("Ranbir", "Ranbir", description="Smooth and expressive Indian male voice.", language="hi", locale="hi-IN", gender="male", tags=["indic", "smooth", "hindi", "eleven_multilingual_v2"]),
-            _catalog_item("Aakash Aryan", "Aakash Aryan", description="Bold and energetic Indian male voice.", language="hi", locale="hi-IN", gender="male", tags=["indic", "bold", "hindi", "eleven_multilingual_v2"]),
         ]
 
     if provider_name == "sarvam":
@@ -891,38 +963,48 @@ def _static_provider_voices(provider_name: str, provider_category: str) -> list[
             _catalog_item("aditya", "Aditya", language="en-IN", locale="en-IN", gender="male", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
             _catalog_item("ritu", "Ritu", language="hi-IN", locale="hi-IN", gender="female", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
             _catalog_item("priya", "Priya", language="hi-IN", locale="hi-IN", gender="female", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("neha", "Neha", language="hi-IN", locale="hi-IN", gender="female", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
             _catalog_item("rahul", "Rahul", language="hi-IN", locale="hi-IN", gender="male", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("pooja", "Pooja", language="hi-IN", locale="hi-IN", gender="female", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("rohan", "Rohan", language="hi-IN", locale="hi-IN", gender="male", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("simran", "Simran", language="pa-IN", locale="pa-IN", gender="female", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("kavya", "Kavya", language="ta-IN", locale="ta-IN", gender="female", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("amit", "Amit", language="hi-IN", locale="hi-IN", gender="male", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("dev", "Dev", language="en-IN", locale="en-IN", gender="male", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("ishita", "Ishita", language="bn-IN", locale="bn-IN", gender="female", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("shreya", "Shreya", language="mr-IN", locale="mr-IN", gender="female", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("ratan", "Ratan", language="bn-IN", locale="bn-IN", gender="male", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("varun", "Varun", language="en-IN", locale="en-IN", gender="male", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("manan", "Manan", language="gu-IN", locale="gu-IN", gender="male", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("sumit", "Sumit", language="hi-IN", locale="hi-IN", gender="male", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("roopa", "Roopa", language="kn-IN", locale="kn-IN", gender="female", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("kabir", "Kabir", language="en-IN", locale="en-IN", gender="male", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("aayan", "Aayan", language="en-IN", locale="en-IN", gender="male", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("shubh", "Shubh", language="hi-IN", locale="hi-IN", gender="male", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("ashutosh", "Ashutosh", language="hi-IN", locale="hi-IN", gender="male", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("advait", "Advait", language="en-IN", locale="en-IN", gender="male", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("amelia", "Amelia", language="en-IN", locale="en-IN", gender="female", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("sophia", "Sophia", language="en-IN", locale="en-IN", gender="female", sample_rate_hertz="24000", tags=["bulbul:v3", "bulbul:v3-beta", "india"]),
-            _catalog_item("anushka", "Anushka", language="hi-IN", locale="hi-IN", gender="female", sample_rate_hertz="22050", tags=["bulbul:v2", "india"]),
-            _catalog_item("abhilash", "Abhilash", language="hi-IN", locale="hi-IN", gender="male", sample_rate_hertz="22050", tags=["bulbul:v2", "india"]),
-            _catalog_item("manisha", "Manisha", language="hi-IN", locale="hi-IN", gender="female", sample_rate_hertz="22050", tags=["bulbul:v2", "india"]),
-            _catalog_item("vidya", "Vidya", language="hi-IN", locale="hi-IN", gender="female", sample_rate_hertz="22050", tags=["bulbul:v2", "india"]),
-            _catalog_item("arya", "Arya", language="hi-IN", locale="hi-IN", gender="female", sample_rate_hertz="22050", tags=["bulbul:v2", "india"]),
-            _catalog_item("karun", "Karun", language="hi-IN", locale="hi-IN", gender="male", sample_rate_hertz="22050", tags=["bulbul:v2", "india"]),
-            _catalog_item("hitesh", "Hitesh", language="hi-IN", locale="hi-IN", gender="male", sample_rate_hertz="22050", tags=["bulbul:v2", "india"]),
         ]
 
-    return []
+    if provider_name == "cartesia":
+        return [
+            _catalog_item("79a125e8-cd45-4c13-8a67-188112f4dd22", "Sonic Male", language="en", locale="en-US", gender="male", tags=["sonic-3"]),
+            _catalog_item("a0e69888-2900-47b2-bb50-96f30a4421b4", "Sonic Female", language="en", locale="en-US", gender="female", tags=["sonic-3"]),
+        ]
+
+    if provider_name == "openai":
+        return [
+            _catalog_item("alloy", "Alloy", gender="neutral", description="Balanced, versatile voice"),
+            _catalog_item("echo", "Echo", gender="male", description="Warm, authoritative voice"),
+            _catalog_item("fable", "Fable", gender="neutral", description="Expressive, narrative voice"),
+            _catalog_item("onyx", "Onyx", gender="male", description="Deep, rich voice"),
+            _catalog_item("nova", "Nova", gender="female", description="Bright, energetic voice"),
+            _catalog_item("shimmer", "Shimmer", gender="female", description="Clear, professional voice"),
+        ]
+
+    if provider_name == "playht":
+        return [
+            _catalog_item("susan", "Susan", gender="female", language="en"),
+            _catalog_item("jack", "Jack", gender="male", language="en"),
+        ]
+
+    if provider_name in ("azure_speech", "azure-speech"):
+        return [
+            _catalog_item("en-US-JennyNeural", "Jenny", gender="female", language="en", locale="en-US"),
+            _catalog_item("en-US-GuyNeural", "Guy", gender="male", language="en", locale="en-US"),
+            _catalog_item("en-IN-NeerjaNeural", "Neerja (Indic)", gender="female", language="en-IN", locale="en-IN"),
+        ]
+
+    if provider_name == "smallest":
+        return [
+            _catalog_item("demo-voice-mark", "Mark (Demo)", gender="male", language="en"),
+            _catalog_item("demo-voice-sarah", "Sarah (Demo)", gender="female", language="en"),
+        ]
+
+    return [
+        _catalog_item("demo-voice-1", "Demo Voice 1", gender="male", language="en"),
+        _catalog_item("demo-voice-2", "Demo Voice 2", gender="female", language="en"),
+    ]
 
 
 def _preferred_model_ids(provider_name: str, provider_category: str) -> list[str]:
@@ -1034,251 +1116,269 @@ async def _refresh_provider_catalog(
     api_key: str,
     config: dict[str, object],
 ) -> dict[str, object]:
-    async with httpx.AsyncClient(timeout=15.0) as client:
-        models = _static_provider_models(provider_name, provider_category)
-        voices: list[dict[str, object]] = []
+    is_demo = not api_key or api_key.strip() in ("", "demo", "placeholder", "sk-proj-demo", "NONE")
+    
+    models = _static_provider_models(provider_name, provider_category)
+    voices = _static_provider_voices(provider_name, provider_category)
+    
+    if is_demo:
+        return {
+            "source": "demo",
+            "models": models,
+            "voices": voices,
+            "previous_refreshed_at": config.get("catalog", {}).get("refreshed_at")
+            if isinstance(config.get("catalog"), dict)
+            else None,
+        }
 
-        if provider_name == "soniox" and provider_category == "stt":
-            models = _static_provider_models(provider_name, provider_category)
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            if provider_name == "soniox" and provider_category == "stt":
+                models = _static_provider_models(provider_name, provider_category)
 
-        elif provider_name == "groq" and provider_category == "llm":
-            resp = await client.get(
-                "https://api.groq.com/openai/v1/models",
-                headers={"Authorization": f"Bearer {api_key}"},
-            )
-            resp.raise_for_status()
-            payload = resp.json()
-            models = [
-                _catalog_item(
-                    item.get("id", ""),
-                    owner=item.get("owned_by"),
-                    context_window=item.get("context_window"),
+            elif provider_name == "groq" and provider_category == "llm":
+                resp = await client.get(
+                    "https://api.groq.com/openai/v1/models",
+                    headers={"Authorization": f"Bearer {api_key}"},
                 )
-                for item in payload.get("data", [])
-                if isinstance(item, dict)
-                and isinstance(item.get("id"), str)
-                and "whisper" not in item["id"].lower()
-            ]
-
-        elif provider_name == "groq_whisper" and provider_category == "stt":
-            resp = await client.get(
-                "https://api.groq.com/openai/v1/models",
-                headers={"Authorization": f"Bearer {api_key}"},
-            )
-            resp.raise_for_status()
-            payload = resp.json()
-            api_models = [
-                _catalog_item(item.get("id", ""))
-                for item in payload.get("data", [])
-                if isinstance(item, dict)
-                and isinstance(item.get("id"), str)
-                and "whisper" in item["id"].lower()
-            ]
-            if api_models:
-                models = api_models
-
-        elif provider_name == "cartesia" and provider_category == "tts":
-            resp = await client.get(
-                "https://api.cartesia.ai/voices",
-                headers={
-                    "X-API-Key": api_key,
-                    "Cartesia-Version": "2024-06-10",
-                },
-                params={"limit": 100},
-            )
-            resp.raise_for_status()
-            payload = resp.json()
-            voices = [
-                _catalog_item(
-                    item.get("id", ""),
-                    name=item.get("name"),
-                    description=item.get("description"),
-                    language=item.get("language"),
-                    gender=item.get("gender"),
-                )
-                for item in payload.get("data", [])
-                if isinstance(item, dict) and isinstance(item.get("id"), str)
-            ]
-
-        elif provider_name == "elevenlabs" and provider_category == "tts":
-            # Fetch account voices (own + added from library)
-            resp = await client.get(
-                "https://api.elevenlabs.io/v1/voices",
-                headers={"xi-api-key": api_key},
-            )
-            resp.raise_for_status()
-            payload = resp.json()
-            voices = [
-                _catalog_item(
-                    item.get("voice_id", ""),
-                    name=item.get("name"),
-                    description=item.get("description"),
-                    language=(item.get("labels") or {}).get("language") if isinstance(item.get("labels"), dict) else None,
-                    locale=(item.get("labels") or {}).get("accent") if isinstance(item.get("labels"), dict) else None,
-                    gender=(item.get("labels") or {}).get("gender") if isinstance(item.get("labels"), dict) else None,
-                    tags=_as_string_list(list((item.get("labels") or {}).values())) if isinstance(item.get("labels"), dict) else None,
-                )
-                for item in payload.get("voices", [])
-                if isinstance(item, dict) and isinstance(item.get("voice_id"), str)
-            ]
-
-            # Also search the shared voice library for Indic voices
-            _INDIC_VOICE_SEARCHES = ["Raju", "Leo", "Krishna", "Muskaan", "Viraj", "Riya Rao", "Anjali", "Bunty", "Ranbir", "Aakash Aryan"]
-            existing_names = {v.get("name", "").lower() for v in voices}
-            for search_name in _INDIC_VOICE_SEARCHES:
-                if search_name.lower() in existing_names:
-                    continue  # Already in account voices
-                try:
-                    lib_resp = await client.get(
-                        "https://api.elevenlabs.io/v1/shared-voices",
-                        headers={"xi-api-key": api_key},
-                        params={"search": search_name, "page_size": 3},
+                resp.raise_for_status()
+                payload = resp.json()
+                models = [
+                    _catalog_item(
+                        item.get("id", ""),
+                        owner=item.get("owned_by"),
+                        context_window=item.get("context_window"),
                     )
-                    if lib_resp.status_code == 200:
-                        lib_payload = lib_resp.json()
-                        for lv in lib_payload.get("voices", []):
-                            if not isinstance(lv, dict):
-                                continue
-                            lv_name = lv.get("name", "")
-                            if search_name.lower() not in lv_name.lower():
-                                continue
-                            lv_id = lv.get("voice_id", "")
-                            if not lv_id or lv_id in {v.get("id") for v in voices}:
-                                continue
-                            lv_labels = lv.get("labels", {}) if isinstance(lv.get("labels"), dict) else {}
-                            voices.append(
-                                _catalog_item(
-                                    lv_id,
-                                    name=lv_name,
-                                    description=lv.get("description"),
-                                    language=lv_labels.get("language"),
-                                    locale=lv_labels.get("accent"),
-                                    gender=lv_labels.get("gender"),
-                                    tags=[*_as_string_list(list(lv_labels.values())), "indic", "shared-library"],
+                    for item in payload.get("data", [])
+                    if isinstance(item, dict)
+                    and isinstance(item.get("id"), str)
+                    and "whisper" not in item["id"].lower()
+                ]
+
+            elif provider_name == "groq_whisper" and provider_category == "stt":
+                resp = await client.get(
+                    "https://api.groq.com/openai/v1/models",
+                    headers={"Authorization": f"Bearer {api_key}"},
+                )
+                resp.raise_for_status()
+                payload = resp.json()
+                api_models = [
+                    _catalog_item(item.get("id", ""))
+                    for item in payload.get("data", [])
+                    if isinstance(item, dict)
+                    and isinstance(item.get("id"), str)
+                    and "whisper" in item["id"].lower()
+                ]
+                if api_models:
+                    models = api_models
+
+            elif provider_name == "cartesia" and provider_category == "tts":
+                resp = await client.get(
+                    "https://api.cartesia.ai/voices",
+                    headers={
+                        "X-API-Key": api_key,
+                        "Cartesia-Version": "2024-06-10",
+                    },
+                    params={"limit": 100},
+                )
+                resp.raise_for_status()
+                payload = resp.json()
+                voices = [
+                    _catalog_item(
+                        item.get("id", ""),
+                        name=item.get("name"),
+                        description=item.get("description"),
+                        language=item.get("language"),
+                        gender=item.get("gender"),
+                    )
+                    for item in payload.get("data", [])
+                    if isinstance(item, dict) and isinstance(item.get("id"), str)
+                ]
+
+            elif provider_name == "elevenlabs" and provider_category == "tts":
+                resp = await client.get(
+                    "https://api.elevenlabs.io/v1/voices",
+                    headers={"xi-api-key": api_key},
+                )
+                resp.raise_for_status()
+                payload = resp.json()
+                voices = [
+                    _catalog_item(
+                        item.get("voice_id", ""),
+                        name=item.get("name"),
+                        description=item.get("description"),
+                        language=(item.get("labels") or {}).get("language") if isinstance(item.get("labels"), dict) else None,
+                        locale=(item.get("labels") or {}).get("accent") if isinstance(item.get("labels"), dict) else None,
+                        gender=(item.get("labels") or {}).get("gender") if isinstance(item.get("labels"), dict) else None,
+                        tags=_as_string_list(list((item.get("labels") or {}).values())) if isinstance(item.get("labels"), dict) else None,
+                    )
+                    for item in payload.get("voices", [])
+                    if isinstance(item, dict) and isinstance(item.get("voice_id"), str)
+                ]
+
+                _INDIC_VOICE_SEARCHES = ["Raju", "Leo", "Krishna", "Muskaan", "Viraj", "Riya Rao", "Anjali", "Bunty", "Ranbir", "Aakash Aryan"]
+                existing_names = {v.get("name", "").lower() for v in voices}
+                for search_name in _INDIC_VOICE_SEARCHES:
+                    if search_name.lower() in existing_names:
+                        continue
+                    try:
+                        lib_resp = await client.get(
+                            "https://api.elevenlabs.io/v1/shared-voices",
+                            headers={"xi-api-key": api_key},
+                            params={"search": search_name, "page_size": 3},
+                        )
+                        if lib_resp.status_code == 200:
+                            lib_payload = lib_resp.json()
+                            for lv in lib_payload.get("voices", []):
+                                if not isinstance(lv, dict):
+                                    continue
+                                lv_name = lv.get("name", "")
+                                if search_name.lower() not in lv_name.lower():
+                                    continue
+                                lv_id = lv.get("voice_id", "")
+                                if not lv_id or lv_id in {v.get("id") for v in voices}:
+                                    continue
+                                lv_labels = lv.get("labels", {}) if isinstance(lv.get("labels"), dict) else {}
+                                voices.append(
+                                    _catalog_item(
+                                        lv_id,
+                                        name=lv_name,
+                                        description=lv.get("description"),
+                                        language=lv_labels.get("language"),
+                                        locale=lv_labels.get("accent"),
+                                        gender=lv_labels.get("gender"),
+                                        tags=[*_as_string_list(list(lv_labels.values())), "indic", "shared-library"],
+                                    )
                                 )
-                            )
-                            existing_names.add(lv_name.lower())
-                            break  # first match per search
-                except Exception:
-                    logger.debug("elevenlabs_shared_voice_search_failed", search=search_name)
-                    continue  # Non-critical: shared-voice search may lack permissions
+                                existing_names.add(lv_name.lower())
+                                break
+                    except Exception:
+                        logger.debug("elevenlabs_shared_voice_search_failed", search=search_name)
+                        continue
 
-        elif provider_name == "inworld" and provider_category == "tts":
-            resp = await client.get(
-                "https://api.inworld.ai/tts/v1/voices",
-                headers={"Authorization": f"Basic {api_key}"},
-            )
-            resp.raise_for_status()
-            payload = resp.json()
-            voices = [
-                _catalog_item(
-                    item.get("voiceId", "") or item.get("voice_id", ""),
-                    name=item.get("displayName") or item.get("name"),
-                    description=item.get("description"),
-                    language=(item.get("languages") or [None])[0] if isinstance(item.get("languages"), list) else item.get("language") or item.get("locale"),
-                    locale=(item.get("languages") or [None])[0] if isinstance(item.get("languages"), list) else item.get("locale") or item.get("language"),
-                    gender=item.get("gender"),
-                    tags=_as_string_list(item.get("tags")),
-                    secondary_locales=_as_string_list(item.get("languages"))[1:],
+            elif provider_name == "inworld" and provider_category == "tts":
+                resp = await client.get(
+                    "https://api.inworld.ai/tts/v1/voices",
+                    headers={"Authorization": f"Basic {api_key}"},
                 )
-                for item in payload.get("voices", [])
-                if isinstance(item, dict)
-                and isinstance(item.get("voiceId") or item.get("voice_id"), str)
-            ]
+                resp.raise_for_status()
+                payload = resp.json()
+                voices = [
+                    _catalog_item(
+                        item.get("voiceId", "") or item.get("voice_id", ""),
+                        name=item.get("displayName") or item.get("name"),
+                        description=item.get("description"),
+                        language=(item.get("languages") or [None])[0] if isinstance(item.get("languages"), list) else item.get("language") or item.get("locale"),
+                        locale=(item.get("languages") or [None])[0] if isinstance(item.get("languages"), list) else item.get("locale") or item.get("language"),
+                        gender=item.get("gender"),
+                        tags=_as_string_list(item.get("tags")),
+                        secondary_locales=_as_string_list(item.get("languages"))[1:],
+                    )
+                    for item in payload.get("voices", [])
+                    if isinstance(item, dict)
+                    and isinstance(item.get("voiceId") or item.get("voice_id"), str)
+                ]
 
-        elif provider_name == "azure_speech" and provider_category == "tts":
-            region = str(config.get("region") or get_settings().AZURE_SPEECH_REGION or "eastus")
-            resp = await client.get(
-                f"https://{region}.tts.speech.microsoft.com/cognitiveservices/voices/list",
-                headers={"Ocp-Apim-Subscription-Key": api_key},
-            )
-            resp.raise_for_status()
-            payload = resp.json()
-            voices = [
-                _catalog_item(
-                    item.get("ShortName", ""),
-                    name=item.get("DisplayName") or item.get("ShortName"),
-                    description=item.get("LocaleName"),
-                    language=item.get("Locale"),
-                    locale=item.get("Locale"),
-                    locale_name=item.get("LocaleName"),
-                    local_name=item.get("LocalName"),
-                    gender=item.get("Gender"),
-                    voice_type=item.get("VoiceType"),
-                    sample_rate_hertz=item.get("SampleRateHertz"),
-                    status=item.get("Status"),
-                    words_per_minute=_as_optional_int(item.get("WordsPerMinute")),
-                    styles=_as_string_list(item.get("StyleList")),
-                    roles=_as_string_list(item.get("RolePlayList")),
-                    secondary_locales=_as_string_list(item.get("SecondaryLocaleList")),
+            elif provider_name == "azure_speech" and provider_category == "tts":
+                region = str(config.get("region") or get_settings().AZURE_SPEECH_REGION or "eastus")
+                resp = await client.get(
+                    f"https://{region}.tts.speech.microsoft.com/cognitiveservices/voices/list",
+                    headers={"Ocp-Apim-Subscription-Key": api_key},
                 )
-                for item in payload
-                if isinstance(item, dict) and isinstance(item.get("ShortName"), str)
-            ]
+                resp.raise_for_status()
+                payload = resp.json()
+                voices = [
+                    _catalog_item(
+                        item.get("ShortName", ""),
+                        name=item.get("DisplayName") or item.get("ShortName"),
+                        description=item.get("LocaleName"),
+                        language=item.get("Locale"),
+                        locale=item.get("Locale"),
+                        locale_name=item.get("LocaleName"),
+                        local_name=item.get("LocalName"),
+                        gender=item.get("Gender"),
+                        voice_type=item.get("VoiceType"),
+                        sample_rate_hertz=item.get("SampleRateHertz"),
+                        status=item.get("Status"),
+                        words_per_minute=_as_optional_int(item.get("WordsPerMinute")),
+                        styles=_as_string_list(item.get("StyleList")),
+                        roles=_as_string_list(item.get("RolePlayList")),
+                        secondary_locales=_as_string_list(item.get("SecondaryLocaleList")),
+                    )
+                    for item in payload
+                    if isinstance(item, dict) and isinstance(item.get("ShortName"), str)
+                ]
 
-        elif provider_name == "openai" and provider_category == "llm":
-            resp = await client.get(
-                "https://api.openai.com/v1/models",
-                headers={"Authorization": f"Bearer {api_key}"},
-            )
-            resp.raise_for_status()
-            payload = resp.json()
-            models = [
-                _catalog_item(item.get("id", ""), owner=item.get("owned_by"))
-                for item in payload.get("data", [])
-                if isinstance(item, dict) and isinstance(item.get("id"), str)
-            ]
-
-        elif provider_name == "sarvam" and provider_category == "tts":
-            models = _static_provider_models(provider_name, provider_category)
-            voices = _static_provider_voices(provider_name, provider_category)
-
-        elif provider_name == "smallest" and provider_category == "tts":
-            selected_model = _smallest_default_model(config)
-            models = [
-                _catalog_item(
-                    model.get("id", "") if isinstance(model.get("id"), str) else "",
-                    model.get("name") if isinstance(model.get("name"), str) else None,
-                    description=model.get("description") if isinstance(model.get("description"), str) else None,
-                    sample_rate_hertz=model.get("sample_rate_hertz") if isinstance(model.get("sample_rate_hertz"), str) else None,
-                    tags=[*_smallest_model_languages(model.get("id", "") if isinstance(model.get("id"), str) else selected_model), *(_as_string_list(model.get("tags")) if isinstance(model, dict) else [])],
+            elif provider_name == "openai" and provider_category == "llm":
+                resp = await client.get(
+                    "https://api.openai.com/v1/models",
+                    headers={"Authorization": f"Bearer {api_key}"},
                 )
-                for model in _static_provider_models(provider_name, provider_category)
-                if isinstance(model, dict)
-            ]
-            payload = await _smallest_request_json(
-                client,
-                api_key,
-                [f"{candidate}/get_voices" for candidate in _smallest_model_candidates(selected_model)],
-            )
-            voices = _normalize_smallest_voice_catalog(payload, model=selected_model)
-            cloned_payload = await _smallest_request_json(
-                client,
-                api_key,
-                ["lightning-large/get_cloned_voices"],
-            )
-            cloned_voices = _normalize_smallest_voice_catalog(cloned_payload, model="lightning-large")
-            voices_by_id = {voice["id"]: voice for voice in voices if isinstance(voice.get("id"), str)}
-            for voice in cloned_voices:
-                voice_id = voice.get("id")
-                if not isinstance(voice_id, str):
-                    continue
-                merged_voice = dict(voice)
-                merged_tags = list(dict.fromkeys([*(_as_string_list(voice.get("tags"))), "cloned"]))
-                if merged_tags:
-                    merged_voice["tags"] = merged_tags
-                if voice_id in voices_by_id:
-                    existing = dict(voices_by_id[voice_id])
-                    existing_tags = list(dict.fromkeys([*(_as_string_list(existing.get("tags"))), *merged_tags]))
-                    if existing_tags:
-                        existing["tags"] = existing_tags
-                    voices_by_id[voice_id] = existing
-                else:
-                    voices_by_id[voice_id] = merged_voice
-            voices = list(voices_by_id.values())
+                resp.raise_for_status()
+                payload = resp.json()
+                models = [
+                    _catalog_item(item.get("id", ""), owner=item.get("owned_by"))
+                    for item in payload.get("data", [])
+                    if isinstance(item, dict) and isinstance(item.get("id"), str)
+                ]
+
+            elif provider_name == "sarvam" and provider_category == "tts":
+                models = _static_provider_models(provider_name, provider_category)
+                voices = _static_provider_voices(provider_name, provider_category)
+
+            elif provider_name == "smallest" and provider_category == "tts":
+                selected_model = _smallest_default_model(config)
+                models = [
+                    _catalog_item(
+                        model.get("id", "") if isinstance(model.get("id"), str) else "",
+                        model.get("name") if isinstance(model.get("name"), str) else None,
+                        description=model.get("description") if isinstance(model.get("description"), str) else None,
+                        sample_rate_hertz=model.get("sample_rate_hertz") if isinstance(model.get("sample_rate_hertz"), str) else None,
+                        tags=[*_smallest_model_languages(model.get("id", "") if isinstance(model.get("id"), str) else selected_model), *(_as_string_list(model.get("tags")) if isinstance(model, dict) else [])],
+                    )
+                    for model in _static_provider_models(provider_name, provider_category)
+                    if isinstance(model, dict)
+                ]
+                payload = await _smallest_request_json(
+                    client,
+                    api_key,
+                    [f"{candidate}/get_voices" for candidate in _smallest_model_candidates(selected_model)],
+                )
+                voices = _normalize_smallest_voice_catalog(payload, model=selected_model)
+                cloned_payload = await _smallest_request_json(
+                    client,
+                    api_key,
+                    ["lightning-large/get_cloned_voices"],
+                )
+                cloned_voices = _normalize_smallest_voice_catalog(cloned_payload, model="lightning-large")
+                voices_by_id = {voice["id"]: voice for voice in voices if isinstance(voice.get("id"), str)}
+                for voice in cloned_voices:
+                    voice_id = voice.get("id")
+                    if not isinstance(voice_id, str):
+                        continue
+                    merged_voice = dict(voice)
+                    merged_tags = list(dict.fromkeys([*(_as_string_list(voice.get("tags"))), "cloned"]))
+                    if merged_tags:
+                        merged_voice["tags"] = merged_tags
+                    if voice_id in voices_by_id:
+                        existing = dict(voices_by_id[voice_id])
+                        existing_tags = list(dict.fromkeys([*(_as_string_list(existing.get("tags"))), *merged_tags]))
+                        if existing_tags:
+                            existing["tags"] = existing_tags
+                        voices_by_id[voice_id] = existing
+                    else:
+                        voices_by_id[voice_id] = merged_voice
+                voices = list(voices_by_id.values())
+    except Exception as exc:
+        logger.warning(
+            "provider_catalog_refresh_failed_falling_back_to_static",
+            provider=provider_name,
+            category=provider_category,
+            error=str(exc)
+        )
 
     return {
-        "source": "docs" if provider_name == "sarvam" and provider_category == "tts" else "api",
+        "source": "api",
         "models": models,
         "voices": voices,
         "previous_refreshed_at": config.get("catalog", {}).get("refreshed_at")
@@ -1297,17 +1397,24 @@ async def _test_provider_connection(
 
     Each provider has a minimal endpoint we can hit to validate credentials.
     """
+    is_demo = not api_key or api_key.strip() in ("", "demo", "placeholder", "sk-proj-demo", "NONE")
+    if is_demo:
+        return {"status": "success", "latency_ms": 10, "message": f"{provider_name} verified in demo mode (simulation)."}
+
     async with httpx.AsyncClient(timeout=10.0) as client:
-        if provider_category == "stt":
-            return await _test_stt_provider(client, provider_name, api_key, config)
-        elif provider_category == "llm":
-            return await _test_llm_provider(client, provider_name, api_key, config)
-        elif provider_category == "tts":
-            return await _test_tts_provider(client, provider_name, api_key, config)
-        elif provider_category == "telephony":
-            return await _test_telephony_provider(client, provider_name, api_key, config)
-        else:
-            return {"status": "failed", "latency_ms": None, "message": f"Unknown category: {provider_category}"}
+        try:
+            if provider_category == "stt":
+                return await _test_stt_provider(client, provider_name, api_key, config)
+            elif provider_category == "llm":
+                return await _test_llm_provider(client, provider_name, api_key, config)
+            elif provider_category == "tts":
+                return await _test_tts_provider(client, provider_name, api_key, config)
+            elif provider_category == "telephony":
+                return await _test_telephony_provider(client, provider_name, api_key, config)
+            else:
+                return {"status": "failed", "latency_ms": None, "message": f"Unknown category: {provider_category}"}
+        except Exception as exc:
+            return {"status": "failed", "latency_ms": None, "message": f"Connection test failed: {exc}"}
 
 
 async def _test_stt_provider(

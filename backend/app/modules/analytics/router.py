@@ -17,12 +17,12 @@ from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import get_db, set_tenant_context
-from app.modules.auth.dependencies import (
+from app.modules.authentication.dependencies import (
     resolve_active_identity as get_current_user_model,
     verify_apex_privilege as require_admin,
     verify_substrate_privilege as require_employee,
 )
-from app.modules.auth.models import User
+from app.modules.authentication.models import User
 from app.modules.analytics.schemas import (
     EchoLogAudit,
     EchoLogSnapshot,
@@ -98,6 +98,34 @@ async def capture_telemetry_benchmarks(
     return TelemetryBenchmarks(**data)
 
 
+@router.get("/metrics", response_model=TelemetryBenchmarks)
+async def capture_telemetry_benchmarks_compat(
+    tenant_id: UUID | None = Query(None),
+    agent_id: UUID | None = Query(None),
+    start_date: date | None = Query(None),
+    end_date: date | None = Query(None),
+    domain_sig: UUID | None = Query(None),
+    node_sig: UUID | None = Query(None),
+    start_horizon: date | None = Query(None),
+    end_horizon: date | None = Query(None),
+    identity: User = Depends(require_employee),
+    db: AsyncSession = Depends(set_tenant_context),
+) -> TelemetryBenchmarks:
+    """Standard SaaS metrics endpoint supporting both current and legacy queries."""
+    eff_domain = tenant_id or domain_sig
+    if identity.role != "nexus_admin":
+        eff_domain = identity.tenant_id
+
+    eff_agent = agent_id or node_sig
+    eff_start = start_date or start_horizon
+    eff_end = end_date or end_horizon
+
+    data = await ObservabilityCortex.capture_telemetry_benchmarks(
+        db, nexus_sig=eff_domain, agent_id=eff_agent, start_date=eff_start, end_date=eff_end
+    )
+    return TelemetryBenchmarks(**data)
+
+
 @router.get("/vectors", response_model=TemporalVectorResponse)
 async def stream_temporal_vectors(
     metric_sig: str = Query("call_count", alias="vector_metric"),
@@ -120,6 +148,52 @@ async def stream_temporal_vectors(
     return TemporalVectorResponse(metric=metric_sig, granularity=density, data=flux)
 
 
+@router.get("/time-series", response_model=TemporalVectorResponse)
+async def stream_temporal_vectors_compat(
+    metric: str = Query("call_count"),
+    granularity: str = Query("day"),
+    tenant_id: UUID | None = Query(None),
+    agent_id: UUID | None = Query(None),
+    start_date: date | None = Query(None),
+    end_date: date | None = Query(None),
+    vector_metric: str | None = Query(None),
+    domain_sig: UUID | None = Query(None),
+    node_sig: UUID | None = Query(None),
+    start_horizon: date | None = Query(None),
+    end_horizon: date | None = Query(None),
+    identity: User = Depends(require_employee),
+    db: AsyncSession = Depends(set_tenant_context),
+) -> TemporalVectorResponse:
+    """Standard SaaS time-series endpoint supporting both current and legacy queries."""
+    # Map standard metric names to vector metrics if needed
+    metric_mapping = {
+        "calls": "call_count",
+        "duration": "call_duration",
+        "latency": "avg_latency",
+        "success_rate": "success_rate",
+        "cost": "billing_cost",
+    }
+    
+    selected_metric = vector_metric or domain_sig or metric
+    if isinstance(selected_metric, str):
+        eff_metric = metric_mapping.get(selected_metric, selected_metric)
+    else:
+        eff_metric = "call_count"
+
+    eff_domain = tenant_id or (domain_sig if isinstance(domain_sig, UUID) else None)
+    if identity.role != "nexus_admin":
+        eff_domain = identity.tenant_id
+
+    eff_agent = agent_id or node_sig
+    eff_start = start_date or start_horizon
+    eff_end = end_date or end_horizon
+
+    flux = await ObservabilityCortex.stream_temporal_vectors(
+        db, metric=eff_metric, granularity=granularity, nexus_sig=eff_domain, agent_id=eff_agent, start_date=eff_start, end_date=eff_end
+    )
+    return TemporalVectorResponse(metric=eff_metric, granularity=granularity, data=flux)
+
+
 @router.get("/cognitive-probes", response_model=CognitiveBenchmarks)
 async def capture_cognitive_performance(
     domain_sig: UUID | None = Query(None, alias="domain_sig"),
@@ -136,6 +210,34 @@ async def capture_cognitive_performance(
 
     bench = await ObservabilityCortex.capture_cognitive_benchmarks(
         db, nexus_sig=eff_domain, agent_id=node_sig, start_date=start, end_date=end
+    )
+    return CognitiveBenchmarks(**bench)
+
+
+@router.get("/extraction-metrics", response_model=CognitiveBenchmarks)
+async def capture_cognitive_performance_compat(
+    tenant_id: UUID | None = Query(None),
+    agent_id: UUID | None = Query(None),
+    start_date: date | None = Query(None),
+    end_date: date | None = Query(None),
+    domain_sig: UUID | None = Query(None),
+    node_sig: UUID | None = Query(None),
+    start_horizon: date | None = Query(None),
+    end_horizon: date | None = Query(None),
+    identity: User = Depends(require_employee),
+    db: AsyncSession = Depends(set_tenant_context),
+) -> CognitiveBenchmarks:
+    """Standard SaaS extraction-metrics endpoint supporting both current and legacy queries."""
+    eff_domain = tenant_id or domain_sig
+    if identity.role != "nexus_admin":
+        eff_domain = identity.tenant_id
+
+    eff_agent = agent_id or node_sig
+    eff_start = start_date or start_horizon
+    eff_end = end_date or end_horizon
+
+    bench = await ObservabilityCortex.capture_cognitive_benchmarks(
+        db, nexus_sig=eff_domain, agent_id=eff_agent, start_date=eff_start, end_date=eff_end
     )
     return CognitiveBenchmarks(**bench)
 
@@ -165,7 +267,7 @@ async def audit_operational_echos(
     registry_map: dict[UUID, str] = {}
     if id_manifest:
         from sqlalchemy import select
-        from app.modules.auth.models import User as IdentityModel
+        from app.modules.authentication.models import User as IdentityModel
         res = await db.execute(select(IdentityModel.id, IdentityModel.email).where(IdentityModel.id.in_(id_manifest)))
         registry_map = {r.id: r.email for r in res.all()}
 

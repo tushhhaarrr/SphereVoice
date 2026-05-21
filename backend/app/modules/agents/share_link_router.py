@@ -17,7 +17,7 @@ from app.modules.agents.share_link_schemas import (
     ConduitSnapshot,
 )
 from app.modules.agents.share_link_service import ConduitOrchestrator
-from app.modules.auth import User, resolve_active_identity as get_current_user_model
+from app.modules.authentication import User, resolve_active_identity as get_current_user_model
 
 router = APIRouter(prefix="/agents", tags=["Agents"])
 

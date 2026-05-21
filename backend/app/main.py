@@ -27,26 +27,26 @@ Base.registry._class_registry['NodeKnowledge'] = AgentKnowledgeBase
 # ──────────────────────────────────────────────────────────────────
 
 # ── Architectural Component Hubs ──────────────────────────────────
-from app.modules.auth.router import auth_router
-from app.modules.auth.compat_router import auth_compat_router
+from app.modules.authentication.router import auth_router
+from app.modules.authentication.compat_router import auth_compat_router
 from app.modules.agents.router import agents_router
 from app.modules.calls.router import synchronisation_router as calls_router
 from app.modules.providers.router import router as providers_router
-from app.modules.pipeline.router import router as pipeline_router
+from app.modules.voice_engine.router import router as pipeline_router
 from app.modules.knowledge_base.router import router as knowledge_base_router
 from app.modules.knowledge_base.router import node_library_router
 from app.modules.analytics.router import router as analytics_router
 from app.modules.webhooks.router import router as webhooks_router
 from app.modules.phone_numbers.router import router as phone_numbers_router
-from app.modules.pipeline.ws_endpoint import router as ws_router
+from app.modules.voice_engine.ws_endpoint import router as ws_router
 from app.modules.agents.share_link_router import router as agents_share_router
 from app.modules.agents.share_link_public_router import router as agents_public_router
 from app.modules.integrations.router import router as integrations_router
 from app.modules.campaigns.router import router as campaigns_router
-from app.modules.pricing.router import router as pricing_router
+from app.modules.billing.router import router as pricing_router
 from app.modules.integrations.google.router import router as google_integrations_router
 from app.modules.integrations.calendly.router import router as calendly_integrations_router
-from app.modules.tool_registry.router import router as tool_registry_router
+from app.modules.tools.router import router as tool_registry_router
 from app.modules.dnc.router import router as dnc_router
 
 setup_logging()
@@ -62,9 +62,9 @@ async def _initialize_architectural_baselines() -> None:
     # ── TOTAL TABLE DISCOVERY ─────────────────────────────────────────
     # We import all models here so SQLAlchemy knows about every table 
     # BEFORE running create_all. This stops UndefinedTable errors.
-    from app.modules.pricing import models as pricing_models
+    from app.modules.billing import models as pricing_models
     from app.modules.calls import models as call_models
-    from app.modules.auth import models as auth_models
+    from app.modules.authentication import models as auth_models
     from app.modules.agents import models as agent_models
     from app.modules.analytics import models as analytics_models
     from app.modules.knowledge_base import models as kb_models
@@ -79,17 +79,24 @@ async def _initialize_architectural_baselines() -> None:
         async with async_session_factory() as db:
             # 2. Seed pricing benchmarks
             try:
-                from app.modules.pricing.seed_pricing import seed_billing
+                from app.modules.billing.seed_pricing import seed_billing
                 await seed_billing(db)
             except Exception as e:
                 logger.warning("pricing_seed_skipped", error=str(e))
             
             # 3. Sync exchange rates
             try:
-                from app.modules.pricing.exchange_rate import SubstrateConversionService
+                from app.modules.billing.exchange_rate import SubstrateConversionService
                 await SubstrateConversionService.synchronize_benchmark(db)
             except Exception as e:
                 logger.warning("exchange_rate_sync_skipped", error=str(e))
+
+            # 4. Auto-discover provider keys and seed global vectors from environment
+            try:
+                from app.modules.providers.service import VectorRegistry
+                await VectorRegistry.backfill_global_vector_templates(db)
+            except Exception as e:
+                logger.warning("provider_backfill_failed", error=str(e))
             
             await db.commit()
             logger.info("architectural_baselines_synchronized")
@@ -139,7 +146,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     await _finalize_stalled_sessions()
 
     # 3. Start background workers
-    from app.modules.pipeline.orchestrator import start_manifold_duration_watchdog, stop_manifold_duration_watchdog
+    from app.modules.voice_engine.orchestrator import start_manifold_duration_watchdog, stop_manifold_duration_watchdog
     start_manifold_duration_watchdog()
 
     yield
@@ -169,7 +176,20 @@ app.include_router(auth_compat_router, prefix=API_V1)
 app.include_router(agents_router, prefix=API_V1)
 app.include_router(calls_router, prefix=API_V1)
 app.include_router(providers_router, prefix=API_V1)
+
+# Pipeline / Voice Engine route registration & aliases
 app.include_router(pipeline_router, prefix=API_V1)
+from fastapi import APIRouter
+voice_engine_router = APIRouter(prefix="/voice-engine", tags=["Voice Engine"])
+for route in pipeline_router.routes:
+    voice_engine_router.routes.append(route)
+app.include_router(voice_engine_router, prefix=API_V1)
+
+voice_engine_router_underscore = APIRouter(prefix="/voice_engine", tags=["Voice Engine"])
+for route in pipeline_router.routes:
+    voice_engine_router_underscore.routes.append(route)
+app.include_router(voice_engine_router_underscore, prefix=API_V1)
+
 app.include_router(knowledge_base_router, prefix=API_V1)
 app.include_router(node_library_router, prefix=API_V1)
 app.include_router(analytics_router, prefix=API_V1)
@@ -179,10 +199,29 @@ app.include_router(agents_share_router, prefix=API_V1)
 app.include_router(agents_public_router, prefix=API_V1)
 app.include_router(integrations_router, prefix=API_V1)
 app.include_router(campaigns_router, prefix=API_V1)
+
+# Billing / Pricing route registration & aliases
 app.include_router(pricing_router, prefix=API_V1)
+pricing_router_compat = APIRouter(prefix="/pricing", tags=["Billing (Compat)"])
+for route in pricing_router.routes:
+    pricing_router_compat.routes.append(route)
+app.include_router(pricing_router_compat, prefix=API_V1)
+
 app.include_router(google_integrations_router, prefix=API_V1)
 app.include_router(calendly_integrations_router, prefix=API_V1)
+
+# Tools / Tool Registry route registration & aliases
 app.include_router(tool_registry_router, prefix=API_V1)
+tool_registry_compat = APIRouter(prefix="/tool-registry", tags=["Tools (Compat)"])
+for route in tool_registry_router.routes:
+    tool_registry_compat.routes.append(route)
+app.include_router(tool_registry_compat, prefix=API_V1)
+
+tool_registry_compat_underscore = APIRouter(prefix="/tool_registry", tags=["Tools (Compat)"])
+for route in tool_registry_router.routes:
+    tool_registry_compat_underscore.routes.append(route)
+app.include_router(tool_registry_compat_underscore, prefix=API_V1)
+
 app.include_router(dnc_router, prefix=API_V1)
 app.include_router(ws_router)
 

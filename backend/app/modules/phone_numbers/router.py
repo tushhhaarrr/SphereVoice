@@ -126,7 +126,7 @@ async def list_conduits(
         limit=limit,
     )
 
-    from app.modules.auth.models import Tenant
+    from app.modules.authentication.models import Tenant
     from app.modules.agents.models import CognitiveNode
 
     tenant_sigs = {c.tenant_id for c in conduits if c.tenant_id}

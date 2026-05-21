@@ -74,18 +74,18 @@ source_modules = [
     "app.modules.agents",
     "app.modules.calls",
     "app.modules.providers",
-    "app.modules.pipeline",
+    "app.modules.voice_engine",
     "app.modules.knowledge_base",
     "app.modules.analytics",
     "app.modules.webhooks",
     "app.modules.phone_numbers",
 ]
 forbidden_modules = [
-    "app.modules.auth.service",
-    "app.modules.auth.models",
-    "app.modules.auth.schemas",
-    "app.modules.auth.router",
-    "app.modules.auth.dependencies",
+    "app.modules.authentication.service",
+    "app.modules.authentication.models",
+    "app.modules.authentication.schemas",
+    "app.modules.authentication.router",
+    "app.modules.authentication.dependencies",
 ]
 allow_indirect_imports = false
 
@@ -93,10 +93,10 @@ allow_indirect_imports = false
 name = "Module boundary: agents"
 type = "forbidden"
 source_modules = [
-    "app.modules.auth",
+    "app.modules.authentication",
     "app.modules.calls",
     "app.modules.providers",
-    "app.modules.pipeline",
+    "app.modules.voice_engine",
     "app.modules.knowledge_base",
     "app.modules.analytics",
     "app.modules.webhooks",
@@ -114,10 +114,10 @@ allow_indirect_imports = false
 name = "Module boundary: calls"
 type = "forbidden"
 source_modules = [
-    "app.modules.auth",
+    "app.modules.authentication",
     "app.modules.agents",
     "app.modules.providers",
-    "app.modules.pipeline",
+    "app.modules.voice_engine",
     "app.modules.knowledge_base",
     "app.modules.analytics",
     "app.modules.webhooks",
@@ -135,10 +135,10 @@ allow_indirect_imports = false
 name = "Module boundary: providers"
 type = "forbidden"
 source_modules = [
-    "app.modules.auth",
+    "app.modules.authentication",
     "app.modules.agents",
     "app.modules.calls",
-    "app.modules.pipeline",
+    "app.modules.voice_engine",
     "app.modules.knowledge_base",
     "app.modules.analytics",
     "app.modules.webhooks",
@@ -156,7 +156,7 @@ allow_indirect_imports = false
 name = "Module boundary: pipeline"
 type = "forbidden"
 source_modules = [
-    "app.modules.auth",
+    "app.modules.authentication",
     "app.modules.agents",
     "app.modules.calls",
     "app.modules.providers",
@@ -166,12 +166,12 @@ source_modules = [
     "app.modules.phone_numbers",
 ]
 forbidden_modules = [
-    "app.modules.pipeline.orchestrator",
-    "app.modules.pipeline.factory",
-    "app.modules.pipeline.flow_engine",
-    "app.modules.pipeline.models",
-    "app.modules.pipeline.router",
-    "app.modules.pipeline.services",
+    "app.modules.voice_engine.orchestrator",
+    "app.modules.voice_engine.factory",
+    "app.modules.voice_engine.flow_engine",
+    "app.modules.voice_engine.models",
+    "app.modules.voice_engine.router",
+    "app.modules.voice_engine.services",
 ]
 allow_indirect_imports = false
 
@@ -179,11 +179,11 @@ allow_indirect_imports = false
 name = "Module boundary: knowledge_base"
 type = "forbidden"
 source_modules = [
-    "app.modules.auth",
+    "app.modules.authentication",
     "app.modules.agents",
     "app.modules.calls",
     "app.modules.providers",
-    "app.modules.pipeline",
+    "app.modules.voice_engine",
     "app.modules.analytics",
     "app.modules.webhooks",
     "app.modules.phone_numbers",
@@ -201,11 +201,11 @@ allow_indirect_imports = false
 name = "Module boundary: analytics"
 type = "forbidden"
 source_modules = [
-    "app.modules.auth",
+    "app.modules.authentication",
     "app.modules.agents",
     "app.modules.calls",
     "app.modules.providers",
-    "app.modules.pipeline",
+    "app.modules.voice_engine",
     "app.modules.knowledge_base",
     "app.modules.webhooks",
     "app.modules.phone_numbers",
@@ -222,11 +222,11 @@ allow_indirect_imports = false
 name = "Module boundary: webhooks"
 type = "forbidden"
 source_modules = [
-    "app.modules.auth",
+    "app.modules.authentication",
     "app.modules.agents",
     "app.modules.calls",
     "app.modules.providers",
-    "app.modules.pipeline",
+    "app.modules.voice_engine",
     "app.modules.knowledge_base",
     "app.modules.analytics",
     "app.modules.phone_numbers",
@@ -243,11 +243,11 @@ allow_indirect_imports = false
 name = "Module boundary: phone_numbers"
 type = "forbidden"
 source_modules = [
-    "app.modules.auth",
+    "app.modules.authentication",
     "app.modules.agents",
     "app.modules.calls",
     "app.modules.providers",
-    "app.modules.pipeline",
+    "app.modules.voice_engine",
     "app.modules.knowledge_base",
     "app.modules.analytics",
     "app.modules.webhooks",

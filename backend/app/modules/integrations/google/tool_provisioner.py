@@ -13,7 +13,7 @@ import structlog
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.tool_registry.models import TenantTool
+from app.modules.tools.models import TenantTool
 
 logger = structlog.get_logger(__name__)
 

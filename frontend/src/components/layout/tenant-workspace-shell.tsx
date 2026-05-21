@@ -16,6 +16,7 @@ interface TenantWorkspaceShellProps {
 
 const WORKSPACE_NAV = [
     { label: "Overview", href: (tenantId: string) => `/workspace/${tenantId}/overview` },
+    { label: "Analytics", href: (tenantId: string) => `/workspace/${tenantId}/analytics` },
     { label: "Agents", href: (tenantId: string) => `/workspace/${tenantId}/agents` },
     { label: "Users", href: (tenantId: string) => `/workspace/${tenantId}/users` },
     { label: "Activity", href: (tenantId: string) => `/workspace/${tenantId}/activity` },

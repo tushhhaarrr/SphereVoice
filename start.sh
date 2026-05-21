@@ -180,11 +180,11 @@ log "Running database migrations..."
 cd "$BACKEND_DIR"
 "$PYTHON" -m alembic upgrade head 2>&1 | grep -E "Running upgrade|Context impl" || true
 
-# Ensure SphereVoice_app role has grants on all tables (needed after new migrations)
-PGPASSWORD=postgres psql -h localhost -p 5434 -U postgres -d SphereVoice_dev -c "GRANT ALL ON ALL TABLES IN SCHEMA public TO SphereVoice_app; GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO SphereVoice_app;" 2>/dev/null || true
+# Ensure spherevoice_app role has grants on all tables (needed after new migrations)
+PGPASSWORD=postgres psql -h localhost -p 5434 -U postgres -d spherevoice_dev -c "GRANT ALL ON ALL TABLES IN SCHEMA public TO spherevoice_app; GRANT USAGE ON ALL SEQUENCES IN SCHEMA public TO spherevoice_app;" 2>/dev/null || true
 
 # Seed data if empty
-TENANT_COUNT=$( PGPASSWORD=postgres psql -h localhost -p 5434 -U postgres -d SphereVoice_dev -tAc "SELECT count(*) FROM tenants" 2>/dev/null || echo "0" )
+TENANT_COUNT=$( PGPASSWORD=postgres psql -h localhost -p 5434 -U postgres -d spherevoice_dev -tAc "SELECT count(*) FROM nexus_registry" 2>/dev/null || echo "0" )
 if [[ "$TENANT_COUNT" -eq 0 ]]; then
     log "Seeding initial data..."
     "$PYTHON" seed.py 2>&1 | tail -5

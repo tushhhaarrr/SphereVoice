@@ -5,7 +5,7 @@ from app.core.database import async_engine, async_session_factory, Base
 from app.core.security import hash_password
 
 # Import the auth models so SQLAlchemy knows about the 'identity_manifests' table
-from app.modules.auth import models as auth_models
+from app.modules.authentication import models as auth_models
 
 async def setup_identity():
     print("🛠️ Creating missing 'identity_manifests' table...")

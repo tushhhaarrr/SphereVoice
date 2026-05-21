@@ -9,7 +9,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from app.core.database import async_session_factory
-from app.modules.auth import models as _auth_models  # noqa: F401
+from app.modules.authentication import models as _auth_models  # noqa: F401
 from app.modules.providers.service import ProviderService
 
 

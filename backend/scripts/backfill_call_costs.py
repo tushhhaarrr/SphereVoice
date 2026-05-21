@@ -48,8 +48,8 @@ async def backfill():
     from sqlalchemy import text
 
     from app.core.database import async_session_factory
-    from app.modules.pricing.schemas import UsageMetrics
-    from app.modules.pricing.service import PricingService
+    from app.modules.billing.schemas import UsageMetrics
+    from app.modules.billing.service import PricingService
 
     async with async_session_factory() as db:
         # Process all calls with usage_metrics to fix STT duration estimates

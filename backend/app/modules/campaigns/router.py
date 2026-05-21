@@ -14,8 +14,8 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import set_tenant_context
-from app.modules.auth import get_active_user as get_current_user_model, require_staff as require_write
-from app.modules.auth import User
+from app.modules.authentication import get_active_user as get_current_user_model, require_staff as require_write
+from app.modules.authentication import User
 from app.modules.campaigns.schemas import (
     CampaignsManifest as CampaignResponse,
     PropagationTargetManifest as CampaignContactResponse,

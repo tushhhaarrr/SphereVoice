@@ -9,8 +9,8 @@ from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import set_tenant_context
-from app.modules.auth.dependencies import get_current_user_model, require_write
-from app.modules.auth.models import User
+from app.modules.authentication.dependencies import get_current_user_model, require_write
+from app.modules.authentication.models import User
 from app.modules.dnc.schemas import (
     DncCheckRequest,
     DncCheckResponse,

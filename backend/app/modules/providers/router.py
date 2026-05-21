@@ -20,7 +20,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.dependencies import get_db, set_tenant_context
 from app.modules.analytics import EchoLogOrchestrator as AuditService
-from app.modules.auth import (
+from app.modules.authentication import (
     User,
     resolve_active_identity,
     verify_substrate_privilege as require_write,
@@ -45,9 +45,64 @@ router = APIRouter(prefix="/providers", tags=["Providers"])
 @router.get("/capabilities", response_model=list[ProviderCapability])
 async def list_provider_capabilities(
     user: User = Depends(resolve_active_identity),
+    db: AsyncSession = Depends(get_db),
 ):
     """Returns all supported providers and their active status via environment discovery."""
-    return ProviderRegistry.list_providers()
+    capabilities = ProviderRegistry.list_providers()
+    
+    # Fetch all configured credentials (vectors) to extract synced catalogs
+    effective_tenant_id = user.tenant_id if user.role != "nexus_admin" else None
+    vectors, _ = await VectorRegistry.list_vectors(db, tenant_id=effective_tenant_id)
+    vector_map = {v.vector_id: v for v in vectors}
+    
+    merged_capabilities = []
+    for cap in capabilities:
+        cap_copy = cap.model_copy()
+        
+        # 1. Check if there's a configured vector in DB
+        matching_vector = vector_map.get(cap.id)
+        if matching_vector:
+            cap_copy.is_active = matching_vector.is_active
+            catalog = matching_vector.config.get("catalog", {})
+            if catalog:
+                models = catalog.get("models", [])
+                voices = catalog.get("voices", [])
+                if models:
+                    cap_copy.models = [m.get("id") if isinstance(m, dict) else str(m) for m in models]
+                if voices:
+                    cap_copy.voices = [v.get("id") if isinstance(v, dict) else str(v) for v in voices]
+        
+        # 2. If models/voices list is still empty, populate from static defaults or demo fallbacks
+        category = "tts" if cap_copy.type == "voice" else cap_copy.type
+        if not cap_copy.models:
+            from app.modules.providers.service import _static_provider_models
+            try:
+                static_models = _static_provider_models(cap_copy.id, category)
+                if static_models:
+                    cap_copy.models = [m.get("id") if isinstance(m, dict) else str(m) for m in static_models]
+            except Exception:
+                pass
+                
+        if not cap_copy.voices:
+            from app.modules.providers.service import _static_provider_voices
+            try:
+                static_voices = _static_provider_voices(cap_copy.id, category)
+                if static_voices:
+                    cap_copy.voices = [v.get("id") if isinstance(v, dict) else str(v) for v in static_voices]
+            except Exception:
+                pass
+                
+        # 3. Double-check environment configuration settings
+        if not cap_copy.is_active and cap_copy.env_var_key:
+            from app.core.config import get_settings
+            settings = get_settings()
+            env_val = getattr(settings, cap_copy.env_var_key, None)
+            if env_val and len(str(env_val).strip()) > 0:
+                cap_copy.is_active = True
+                
+        merged_capabilities.append(cap_copy)
+        
+    return merged_capabilities
 
 
 def _to_vector_descriptor(vector: object) -> VectorDescriptor:
@@ -211,6 +266,17 @@ async def audit_vector_connectivity(
     return VectorConnectivityAudit(**res)
 
 
+@router.post("/{vector_sig}/test", response_model=VectorConnectivityAudit)
+async def test_vector_connectivity(
+    vector_sig: UUID,
+    user: User = Depends(resolve_active_identity),
+    db: AsyncSession = Depends(set_tenant_context),
+) -> VectorConnectivityAudit:
+    """Performs a diagnostic audit of a vector node's upstream connectivity (compatibility alias)."""
+    res = await VectorRegistry.audit_vector(db, vector_sig)
+    return VectorConnectivityAudit(**res)
+
+
 @router.post("/{vector_sig}/sync", response_model=VectorDescriptor)
 async def synchronize_node_catalog(
     vector_sig: UUID,
@@ -219,6 +285,31 @@ async def synchronize_node_catalog(
     db: AsyncSession = Depends(set_tenant_context),
 ) -> VectorDescriptor:
     """Synchronizes a vector node's localized capability catalog (models/weights/profiles)."""
+    vector = await VectorRegistry.sync_vector_catalog(db, vector_sig)
+
+    await AuditService.log(
+        db,
+        user_id=user.id,
+        tenant_id=user.tenant_id,
+        action="synchronize",
+        resource_type="resolution_vector",
+        resource_id=vector.id,
+        changes={"catalog_synchronized": True},
+        ip_address=request.client.host if request.client else None,
+        user_agent=request.headers.get("user-agent"),
+    )
+
+    return _to_vector_descriptor(vector)
+
+
+@router.post("/{vector_sig}/refresh", response_model=VectorDescriptor)
+async def refresh_node_catalog(
+    vector_sig: UUID,
+    request: Request,
+    user: User = Depends(require_write),
+    db: AsyncSession = Depends(set_tenant_context),
+) -> VectorDescriptor:
+    """Synchronizes a vector node's localized capability catalog (compatibility alias)."""
     vector = await VectorRegistry.sync_vector_catalog(db, vector_sig)
 
     await AuditService.log(
@@ -258,7 +349,7 @@ async def provision_secondary_transport(
 
     domain_label = "Domain"
     try:
-        from app.modules.auth.models import Tenant
+        from app.modules.authentication.models import Tenant
         from sqlalchemy import select as sa_select
         res = await db.execute(sa_select(Tenant).where(Tenant.id == user.tenant_id))
         nexus = res.scalar_one_or_none()

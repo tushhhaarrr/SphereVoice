@@ -24,7 +24,7 @@ from app.core.database import Base, get_db
 from app.core.dependencies import set_tenant_context
 from app.core.security import create_access_token, hash_password
 from app.main import app
-from app.modules.auth.models import Tenant, User
+from app.modules.authentication.models import Tenant, User
 
 settings = get_settings()
 
