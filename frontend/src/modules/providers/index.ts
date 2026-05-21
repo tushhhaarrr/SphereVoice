@@ -5,6 +5,7 @@
 // Components
 export { ProviderList } from "./components/provider-list";
 export { AddProviderDialog } from "./components/add-provider-dialog";
+export { ProviderLogo, getProviderBrand, getProviderColor } from "./components/provider-logos";
 
 // Hooks
 export {
@@ -17,6 +18,8 @@ export {
     useTestProvider,
     useRefreshProvider,
 } from "./hooks/use-providers";
+
+export { useProviderCapabilities } from "./hooks/use-capabilities";
 
 // Catalog helpers
 export {
@@ -49,3 +52,6 @@ export type {
     ProviderTestResponse,
     ProviderListResponse,
 } from "./types";
+
+export type { ProviderCapability } from "./hooks/use-capabilities";
+

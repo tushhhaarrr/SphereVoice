@@ -310,20 +310,44 @@ function PortfolioStatCard({
 /* ── Provider Health Bar ──────────────────────────────────────────── */
 
 function ProviderHealthBar() {
+    /* Try to use live capability data */
+    let capabilities: Array<{ id: string; name: string; type: string; is_active: boolean }> = [];
+    let isDemo = true;
+
+    try {
+        const { useProviderCapabilities } = require("@/modules/providers/hooks/use-capabilities");
+        const { data } = useProviderCapabilities();
+        if (data && Array.isArray(data)) {
+            capabilities = data;
+            isDemo = capabilities.every(
+                (c) => c.id.startsWith("demo-") || !c.is_active
+            );
+        }
+    } catch {
+        // Fallback — hook not available
+    }
+
+    const categoryCounts = PROVIDER_CATEGORIES.map((cat) => {
+        const catKey = cat.key === "tts" ? "voice" : cat.key;
+        const matching = capabilities.filter((c) => c.type === catKey);
+        const active = matching.filter((c) => c.is_active && !c.id.startsWith("demo-"));
+        return { ...cat, total: matching.length, active: active.length };
+    });
+
     return (
         <Card className="gradient-card border-border/60 shadow-sm">
             <CardHeader className="pb-2">
                 <div className="flex items-center gap-2">
                     <Zap className="w-4 h-4 text-primary" />
                     <CardTitle className="text-sm font-semibold">Platform Integrations</CardTitle>
-                    <Badge variant="secondary" className="ml-auto text-[10px]">
-                        Demo Mode
+                    <Badge variant="secondary" className={`ml-auto text-[10px] ${isDemo ? "" : "bg-emerald-100 text-emerald-800 dark:bg-emerald-500/10 dark:text-emerald-400"}`}>
+                        {isDemo ? "Demo Mode" : "Live"}
                     </Badge>
                 </div>
             </CardHeader>
             <CardContent>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    {PROVIDER_CATEGORIES.map((cat) => (
+                    {categoryCounts.map((cat) => (
                         <div
                             key={cat.key}
                             className="flex flex-col gap-2 rounded-xl border border-border/60 p-3 hover-glow transition-all cursor-default"
@@ -335,18 +359,31 @@ function ProviderHealthBar() {
                                 <span className="text-xs font-medium truncate">{cat.label}</span>
                             </div>
                             <div className="flex items-center gap-1.5">
-                                <div className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                                <span className="text-[10px] text-muted-foreground">Demo key</span>
+                                <div className={`w-1.5 h-1.5 rounded-full ${cat.active > 0 ? "bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.7)]" : "bg-amber-400 animate-pulse"}`} />
+                                <span className="text-[10px] text-muted-foreground">
+                                    {cat.active > 0 ? `${cat.active} live` : "Demo key"}
+                                </span>
                             </div>
                         </div>
                     ))}
                 </div>
                 <p className="mt-3 text-[11px] text-muted-foreground">
-                    Add real API keys in{" "}
-                    <Link href="/providers" className="text-primary underline underline-offset-2 hover:no-underline">
-                        Provider Settings
-                    </Link>{" "}
-                    to activate live integrations.
+                    {isDemo ? (
+                        <>
+                            Add real API keys in{" "}
+                            <Link href="/providers" className="text-primary underline underline-offset-2 hover:no-underline">
+                                Provider Settings
+                            </Link>{" "}
+                            to activate live integrations.
+                        </>
+                    ) : (
+                        <>
+                            Manage provider keys in{" "}
+                            <Link href="/providers" className="text-primary underline underline-offset-2 hover:no-underline">
+                                Provider Settings
+                            </Link>.
+                        </>
+                    )}
                 </p>
             </CardContent>
         </Card>

@@ -38,9 +38,40 @@ from app.modules.providers.naming import (
 )
 from app.modules.providers.service import VectorRegistry
 
-from app.modules.providers.registry import ProviderRegistry, ProviderCapability
+from app.modules.providers.registry import ProviderRegistry, ProviderCapability, ProviderType
 
 router = APIRouter(prefix="/providers", tags=["Providers"])
+
+
+@router.get("/models")
+async def list_all_models(
+    provider_type: str | None = Query(None, description="Filter by provider type: llm, voice, stt, telephony"),
+    user: User = Depends(resolve_active_identity),
+):
+    """Returns all available models across all providers."""
+    ptype = None
+    if provider_type:
+        try:
+            ptype = ProviderType(provider_type)
+        except ValueError:
+            pass
+    return ProviderRegistry.get_models(ptype)
+
+
+@router.get("/voices")
+async def list_all_voices(
+    user: User = Depends(resolve_active_identity),
+):
+    """Returns all available voices across voice/TTS providers."""
+    return ProviderRegistry.get_voices()
+
+
+@router.get("/status")
+async def get_registry_status(
+    user: User = Depends(resolve_active_identity),
+):
+    """Returns overall provider registry health summary."""
+    return ProviderRegistry.get_status()
 
 @router.get("/capabilities", response_model=list[ProviderCapability])
 async def list_provider_capabilities(
@@ -53,7 +84,16 @@ async def list_provider_capabilities(
     # Fetch all configured credentials (vectors) to extract synced catalogs
     effective_tenant_id = user.tenant_id if user.role != "nexus_admin" else None
     vectors, _ = await VectorRegistry.list_vectors(db, tenant_id=effective_tenant_id)
-    vector_map = {v.vector_id: v for v in vectors}
+    # Build lookup by provider_name (which is stored as vector_id in the DB model)
+    # AND by the raw provider_name field for broader matching
+    vector_map: dict[str, object] = {}
+    for v in vectors:
+        # The vector_id field on the VectorDescriptor is aliased from provider_name
+        vid = getattr(v, 'vector_id', None) or getattr(v, 'provider_name', None)
+        if vid:
+            vector_map[vid] = v
+            # Also index by lowercase/normalized form
+            vector_map[vid.lower().replace('_', '-')] = v
     
     merged_capabilities = []
     for cap in capabilities:

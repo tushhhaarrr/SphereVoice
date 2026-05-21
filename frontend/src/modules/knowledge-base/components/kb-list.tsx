@@ -143,7 +143,7 @@ export function KnowledgeBaseList({ tenantId, tenantName }: KnowledgeBaseListPro
                         </div>
                     ) : null}
                 </div>
-                <RoleGuard roles["admin", "developer"]>
+                <RoleGuard roles={["admin", "developer"]}>
                     <Button className="scroll-mt-40" onClick={() => setShowCreate(true)}>
                         <Plus className="mr-2 h-4 w-4" />
                         New Knowledge Base

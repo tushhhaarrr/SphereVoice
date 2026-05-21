@@ -1,5 +1,4 @@
 @import "tailwindcss";
-@import url("https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap");
 
 /* ── SphereVoice Design System ─────────────────────────────── */
 
@@ -155,8 +154,8 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
-  --font-sans: "Outfit", "Inter", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, monospace;
+  --font-sans: var(--font-outfit), var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
 /* ── Base Styles ───────────────────────────────────────────── */
@@ -175,7 +174,7 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: "Outfit", "Inter", system-ui, sans-serif;
+  font-family: var(--font-outfit), var(--font-inter), system-ui, sans-serif;
   font-feature-settings: "rlig" 1, "calt" 1;
   min-height: 100dvh;
 }
@@ -290,10 +289,22 @@ body {
 .provider-anthropic   { --provider-color: oklch(0.78 0.15 55); }
 .provider-groq        { --provider-color: oklch(0.65 0.20 280); }
 .provider-elevenlabs  { --provider-color: oklch(0.68 0.22 250); }
-.provider-deepgram    { --provider-color: oklch(0.72 0.18 200); }
-.provider-cartesia    { --provider-color: oklch(0.75 0.20 230); }
+.provider-deepgram    { --provider-color: oklch(0.72 0.18 165); }
+.provider-cartesia    { --provider-color: oklch(0.75 0.20 220); }
 .provider-twilio      { --provider-color: oklch(0.62 0.22 12); }
-.provider-google      { --provider-color: oklch(0.65 0.20 250); }
+.provider-google      { --provider-color: oklch(0.65 0.20 255); }
+.provider-gemini      { --provider-color: oklch(0.65 0.20 255); }
+.provider-deepseek    { --provider-color: oklch(0.65 0.18 215); }
+.provider-mistral     { --provider-color: oklch(0.75 0.18 52); }
+.provider-cohere      { --provider-color: oklch(0.65 0.20 265); }
+.provider-azure       { --provider-color: oklch(0.60 0.20 245); }
+.provider-playht      { --provider-color: oklch(0.68 0.22 285); }
+.provider-assemblyai  { --provider-color: oklch(0.65 0.22 260); }
+.provider-slack       { --provider-color: oklch(0.55 0.20 320); }
+.provider-hubspot     { --provider-color: oklch(0.72 0.15 40); }
+.provider-salesforce  { --provider-color: oklch(0.68 0.18 220); }
+.provider-discord     { --provider-color: oklch(0.65 0.22 265); }
+.provider-zapier      { --provider-color: oklch(0.72 0.20 35); }
 
 .provider-card-accent {
   border-left: 3px solid var(--provider-color, var(--primary));
