@@ -15,13 +15,13 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  ACR_LOGIN_SERVER: SphereVoicegorillaaacr.azurecr.io
-  RESOURCE_GROUP: SphereVoice-dev-rg
-  BACKEND_APP: SphereVoice-dev-backend
-  CELERY_APP: SphereVoice-dev-celery
-  FRONTEND_APP: SphereVoice-dev-frontend
-  FRONTEND_API_URL: https://api.dev.SphereVoice.gorillaa.ai
-  AZURE_KEY_VAULT_URL: https://SphereVoice-dev-kv.vault.azure.net/
+  ACR_LOGIN_SERVER: tushhhaarrracr.azurecr.io
+  RESOURCE_GROUP: tushhhaarrr-dev-rg
+  BACKEND_APP: tushhhaarrr-dev-backend
+  CELERY_APP: tushhhaarrr-dev-celery
+  FRONTEND_APP: tushhhaarrr-dev-frontend
+  FRONTEND_API_URL: http://localhost:8000
+  AZURE_KEY_VAULT_URL: https://tushhhaarrr-dev-kv.vault.azure.net/
 
 jobs:
   # ─── Detect Changes ──────────────────────────────────────────
@@ -147,7 +147,7 @@ jobs:
               "ENVIRONMENT=development" \
               "CELERY_BROKER_BACKEND=servicebus" \
               "AZURE_SERVICE_BUS_CONNECTION_STRING=${{ secrets.AZURE_SERVICE_BUS_CONNECTION_STRING }}" \
-              "AZURE_SERVICE_BUS_QUEUE_PREFIX=SphereVoice-dev" \
+              "AZURE_SERVICE_BUS_QUEUE_PREFIX=tushhhaarrr-dev" \
               "PLIVO_AUTH_ID=${{ secrets.PLIVO_AUTH_ID }}" \
               "PLIVO_AUTH_TOKEN=${{ secrets.PLIVO_AUTH_TOKEN }}" \
             --output none
@@ -163,7 +163,7 @@ jobs:
               "ENVIRONMENT=development" \
               "CELERY_BROKER_BACKEND=servicebus" \
               "AZURE_SERVICE_BUS_CONNECTION_STRING=${{ secrets.AZURE_SERVICE_BUS_CONNECTION_STRING }}" \
-              "AZURE_SERVICE_BUS_QUEUE_PREFIX=SphereVoice-dev" \
+              "AZURE_SERVICE_BUS_QUEUE_PREFIX=tushhhaarrr-dev" \
               "PLIVO_AUTH_ID=${{ secrets.PLIVO_AUTH_ID }}" \
               "PLIVO_AUTH_TOKEN=${{ secrets.PLIVO_AUTH_TOKEN }}" \
             --output none
