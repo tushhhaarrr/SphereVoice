@@ -1,5 +1,5 @@
 # Prometheus Production Config for SphereVoice Observability Stack
-# Scrapes: SphereVoice-backend Container App metrics endpoint
+# Scrapes: spherevoice-backend Container App metrics endpoint
 # Storage: local TSDB with 30-day retention (persistent volume)
 
 global:
@@ -23,14 +23,14 @@ scrape_configs:
 
   # Scrape business metrics from SphereVoice Backend Container App
   # The backend FQDN is injected via BACKEND_METRICS_TARGET env var
-  - job_name: "SphereVoice-backend"
+  - job_name: "spherevoice-backend"
     metrics_path: /metrics
     scrape_interval: 15s
     scrape_timeout: 10s
     static_configs:
       - targets: ["${BACKEND_METRICS_TARGET}"]
         labels:
-          service: "SphereVoice-backend"
+          service: "spherevoice-backend"
 
   # Scrape Prometheus own metrics
   - job_name: "prometheus"

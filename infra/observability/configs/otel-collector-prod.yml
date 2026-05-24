@@ -1,5 +1,5 @@
 # OTEL Collector Production Config for SphereVoice Observability Stack
-# Receives: OTLP HTTP traces + logs from SphereVoice-backend (via nginx on /v1/)
+# Receives: OTLP HTTP traces + logs from spherevoice-backend (via nginx on /v1/)
 # Exports: traces → Tempo, metrics → Prometheus, logs → Loki
 
 receivers:

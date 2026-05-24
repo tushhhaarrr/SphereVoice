@@ -8,7 +8,7 @@ set -e
 # ── Set defaults for optional env vars ──────────────────────
 export LOKI_AZURE_CONTAINER="${LOKI_AZURE_CONTAINER:-SphereVoice-loki-chunks}"
 export TEMPO_AZURE_CONTAINER="${TEMPO_AZURE_CONTAINER:-SphereVoice-tempo-traces}"
-export BACKEND_METRICS_TARGET="${BACKEND_METRICS_TARGET:-SphereVoice-backend:80}"
+export BACKEND_METRICS_TARGET="${BACKEND_METRICS_TARGET:-spherevoice-backend:80}"
 
 echo "[entrypoint] Rendering config templates..."
 echo "[entrypoint]   Storage account: $AZURE_STORAGE_ACCOUNT"

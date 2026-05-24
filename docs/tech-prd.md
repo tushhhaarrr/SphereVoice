@@ -3023,14 +3023,14 @@ jobs:
       - name: Build and push backend
         run: |
           cd backend
-          docker build -t ${{ secrets.ACR_LOGIN_SERVER }}/SphereVoice-backend:${{ github.sha }} .
-          docker push ${{ secrets.ACR_LOGIN_SERVER }}/SphereVoice-backend:${{ github.sha }}
+          docker build -t ${{ secrets.ACR_LOGIN_SERVER }}/spherevoice-backend:${{ github.sha }} .
+          docker push ${{ secrets.ACR_LOGIN_SERVER }}/spherevoice-backend:${{ github.sha }}
           
       - name: Build and push frontend
         run: |
           cd frontend
-          docker build -t ${{ secrets.ACR_LOGIN_SERVER }}/SphereVoice-frontend:${{ github.sha }} .
-          docker push ${{ secrets.ACR_LOGIN_SERVER }}/SphereVoice-frontend:${{ github.sha }}
+          docker build -t ${{ secrets.ACR_LOGIN_SERVER }}/spherevoice-frontend:${{ github.sha }} .
+          docker push ${{ secrets.ACR_LOGIN_SERVER }}/spherevoice-frontend:${{ github.sha }}
           
   deploy:
     needs: build
@@ -3047,9 +3047,9 @@ jobs:
       - name: Deploy to Azure Container Apps
         run: |
           az containerapp update \
-            --name SphereVoice-backend \
+            --name spherevoice-backend \
             --resource-group SphereVoice-Sphere \
-            --image ${{ secrets.ACR_LOGIN_SERVER }}/SphereVoice-backend:${{ github.sha }}
+            --image ${{ secrets.ACR_LOGIN_SERVER }}/spherevoice-backend:${{ github.sha }}
 ```
 
 ---

@@ -22,7 +22,7 @@ const nextConfig: NextConfig = {
 export default withSentryConfig(nextConfig, {
   // Use the Sentry org and project for source map uploads
   org: "Sphereai",
-  project: "SphereVoice-frontend",
+  project: "spherevoice-frontend",
 
   // Only print logs for uploading source maps in CI
   silent: !process.env.CI,

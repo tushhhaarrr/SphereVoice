@@ -227,7 +227,7 @@ else
 fi
 echo ""
 
-LOG_FILE="/tmp/SphereVoice-backend-$(date +%Y%m%d-%H%M%S).log"
+LOG_FILE="/tmp/spherevoice-backend-$(date +%Y%m%d-%H%M%S).log"
 log "Starting backend (no reload)..."
 log "Backend logs → ${CYAN}$LOG_FILE${NC}"
 cd "$BACKEND_DIR"

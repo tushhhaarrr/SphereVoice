@@ -207,7 +207,7 @@ groups:
             The 95th percentile HTTP response time is {{ $value | humanizeDuration }}.
 
       - alert: BackendDown
-        expr: up{job="SphereVoice-backend"} == 0
+        expr: up{job="spherevoice-backend"} == 0
         for: 1m
         labels:
           severity: critical

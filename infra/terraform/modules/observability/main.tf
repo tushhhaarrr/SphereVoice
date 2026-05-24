@@ -43,7 +43,7 @@ variable "acr_password" {
 
 variable "backend_fqdn" {
   type        = string
-  description = "Backend Container App FQDN for Prometheus to scrape (e.g. SphereVoice-backend.internal:8000)"
+  description = "Backend Container App FQDN for Prometheus to scrape (e.g. spherevoice-backend.internal:8000)"
 }
 
 variable "grafana_admin_password" {
