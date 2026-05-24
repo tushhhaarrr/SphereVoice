@@ -1,7 +1,11 @@
 node_modules
-.next
-out
+dist
+build
+.env
+.env.*
+!.env.example
 .git
-*.md
-.env*
-pnpm-workspace.yaml
+.gitignore
+README.md
+Dockerfile
+.dockerignore

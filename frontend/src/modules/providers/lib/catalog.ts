@@ -45,15 +45,15 @@ export const CATEGORY_COLORS: Record<ProviderCategory, string> = {
 
 export const PROVIDER_OPTIONS: Record<ProviderCategory, string[]> = {
     stt: ["soniox", "deepgram", "groq_whisper", "assemblyai", "azure_speech"],
-    llm: ["openai", "groq", "anthropic", "cerebras", "azure_openai"],
-    tts: ["cartesia", "elevenlabs", "groq_tts", "inworld", "openai_tts", "lmnt", "azure_speech", "sarvam", "smallest"],
+    llm: ["openai", "groq", "anthropic", "gemini", "deepseek", "mistral", "cohere", "cerebras", "azure_openai"],
+    tts: ["cartesia", "elevenlabs", "playht", "groq_tts", "inworld", "openai_tts", "lmnt", "azure_speech", "sarvam", "smallest"],
     telephony: ["plivo", "twilio", "vobiz", "vonage", "telnyx"],
 };
 
 export const PROVIDER_FAMILY_OPTIONS: Record<ProviderCategory, string[]> = {
     stt: ["soniox", "deepgram", "groq", "assemblyai", "azure"],
-    llm: ["openai", "groq", "anthropic", "cerebras", "azure"],
-    tts: ["cartesia", "elevenlabs", "groq", "inworld", "openai", "lmnt", "azure", "sarvam", "smallest"],
+    llm: ["openai", "groq", "anthropic", "gemini", "deepseek", "mistral", "cohere", "cerebras", "azure"],
+    tts: ["cartesia", "elevenlabs", "playht", "groq", "inworld", "openai", "lmnt", "azure", "sarvam", "smallest"],
     telephony: ["plivo", "twilio", "vobiz", "vonage", "telnyx"],
 };
 

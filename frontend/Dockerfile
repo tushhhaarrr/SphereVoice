@@ -1,52 +1,33 @@
-# frontend/Dockerfile
+# Stage 1: Build the React/Vite app
+FROM node:20-alpine AS builder
 
-# ── Build stage ─────────────────────────────────────────────
-FROM node:20.18-alpine AS builder
-
+# Set working directory
 WORKDIR /app
 
-# Enable corepack for pnpm
-RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
+# Install dependencies first to leverage Docker cache
+COPY package.json package-lock.json ./
+RUN npm ci
 
-# Install dependencies
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
-
-# Build application
+# Copy the rest of the application code
 COPY . .
 
-ENV NEXT_TELEMETRY_DISABLED=1
+# Build the frontend application
+RUN npm run build
 
-# Allow NEXT_PUBLIC_* to be set at build time
-ARG NEXT_PUBLIC_API_URL
-ENV NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL}
-ARG NEXT_PUBLIC_POSTHOG_KEY
-ENV NEXT_PUBLIC_POSTHOG_KEY=${NEXT_PUBLIC_POSTHOG_KEY}
-ARG NEXT_PUBLIC_POSTHOG_HOST
-ENV NEXT_PUBLIC_POSTHOG_HOST=${NEXT_PUBLIC_POSTHOG_HOST}
+# Stage 2: Serve the app with Nginx
+FROM nginx:alpine
 
-RUN pnpm run build
+# Remove default Nginx static assets
+RUN rm -rf /usr/share/nginx/html/*
 
-# ── Production stage ────────────────────────────────────────
-FROM node:20.18-alpine
+# Copy built assets from the builder stage
+COPY --from=builder /app/dist /usr/share/nginx/html
 
-WORKDIR /app
+# Expose port 80 (internal to Docker network)
+EXPOSE 80
 
-RUN corepack enable && corepack prepare pnpm@9.15.0 --activate
+# Note: The nginx.conf will be mounted via docker-compose or overridden if we were serving directly,
+# but we rely on a separate Nginx container acting as a reverse proxy in this setup. 
+# This internal nginx just serves static files for the frontend service.
 
-# Copy built artifacts
-COPY --from=builder /app/.next/standalone/app ./
-COPY --from=builder /app/.next/static ./.next/static
-COPY --from=builder /app/public ./public
-
-# Run as non-root user
-RUN addgroup --system --gid 1001 nodejs && \
-    adduser --system --uid 1001 nextjs
-USER nextjs
-
-EXPOSE 3000
-
-ENV PORT=3000
-ENV HOSTNAME="0.0.0.0"
-
-CMD ["node", "server.js"]
+CMD ["nginx", "-g", "daemon off;"]
